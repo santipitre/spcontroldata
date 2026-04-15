@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <title>SP Control Data · Administrativo</title>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="theme-color" content="#0F172A"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:    #0F172A;
+      --blue-d:  #1E3A8A;
+      --blue:    #3B82F6;
+      --cyan:    #22DBAE;
+      --green:   #55e78B;
+      --red:     #F87171;
+      --amber:   #FBBF24;
+      --purple:  #A78BFA;
+      --rose:    #FB7185;
+      --glass:   rgba(30,58,138,.22);
+      --border:  rgba(59,130,246,.2);
+      --border-a:rgba(59,130,246,.3);
+      --text:    #E2E8F0;
+      --muted:   #94A3B8;
+      --surface: #111827;
+    }
+    html, body {
+      min-height: 100%; background: var(--navy);
+      color: var(--text); font-family: 'Inter', sans-serif;
+      font-size: 14px; line-height: 1.5;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15,23,42,.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex; align-items: center; gap: 16px; height: 56px;
+    }
+    .topbar-logo { font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:700; color:var(--blue); letter-spacing:2px; }
+    .topbar-sep  { width:1px; height:24px; background:var(--border); }
+    .topbar-crumbs { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); letter-spacing:1px; }
+    .topbar-crumbs .crumb-active { color:var(--blue); font-weight:600; }
+    .topbar-right { margin-left:auto; display:flex; align-items:center; gap:12px; }
+    .sede-chip {
+      padding:4px 12px; border-radius:4px;
+      background:rgba(59,130,246,.1); border:1px solid rgba(59,130,246,.3);
+      font-size:11px; letter-spacing:2px; color:var(--blue); text-transform:uppercase;
+    }
+    .btn-back-top {
+      padding:6px 14px; border-radius:6px;
+      background:transparent; border:1px solid var(--border);
+      color:var(--muted); font-size:11px; letter-spacing:1px;
+      cursor:pointer; transition:all .2s; text-transform:uppercase;
+      text-decoration:none; display:flex; align-items:center; gap:6px;
+    }
+    .btn-back-top:hover { border-color:var(--blue); color:var(--blue); }
+
+    /* ── LAYOUT ── */
+    .main { max-width:1200px; margin:0 auto; padding:28px 24px 60px; }
+
+    /* ── UPLOAD ── */
+    #upload-zone {
+      margin-bottom:28px; border:1.5px dashed var(--border-a);
+      border-radius:12px; padding:36px; text-align:center;
+      transition:all .3s; background:rgba(59,130,246,.03);
+    }
+    #upload-zone.has-data { border-color:rgba(59,130,246,.4); background:rgba(59,130,246,.06); padding:20px; }
+    .upload-icon { font-size:32px; margin-bottom:10px; }
+    .upload-title { font-family:'Rajdhani',sans-serif; font-size:16px; letter-spacing:2px; color:var(--blue); }
+    .upload-sub   { font-size:12px; color:var(--muted); margin-top:4px; }
+    .upload-label {
+      display:inline-block; margin-top:16px;
+      padding:10px 28px; border-radius:6px;
+      background:rgba(59,130,246,.1); border:1px solid var(--border-a);
+      color:var(--blue); font-size:12px; letter-spacing:2px;
+      text-transform:uppercase; cursor:pointer; transition:all .2s;
+    }
+    .upload-label:hover { background:rgba(59,130,246,.2); }
+    #file-input  { display:none; }
+    #data-status { margin-top:10px; font-size:12px; color:var(--muted); letter-spacing:1px; }
+
+    /* ── SUMMARY BAR ── */
+    .summary-bar {
+      display:none; gap:0;
+      background:var(--glass); border:1px solid var(--border);
+      border-radius:10px; overflow:hidden; margin-bottom:24px;
+    }
+    .summary-item {
+      flex:1; padding:14px 18px; text-align:center;
+      border-right:1px solid var(--border);
+      transition:background .2s;
+    }
+    .summary-item:last-child { border-right:none; }
+    .summary-item:hover { background:rgba(59,130,246,.08); }
+    .summary-item-label { font-size:10px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+    .summary-item-val   {
+      font-family:'Rajdhani',sans-serif; font-size:22px;
+      font-weight:700; margin-top:2px;
+    }
+
+    /* ── FILTERS ── */
+    .filters-bar {
+      display:none; flex-wrap:wrap; gap:10px;
+      margin-bottom:24px; align-items:flex-end;
+    }
+    .filter-group { display:flex; flex-direction:column; gap:4px; }
+    .filter-label { font-size:10px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+    .filter-input, .filter-select {
+      padding:8px 12px; border-radius:6px;
+      background:var(--glass); border:1px solid var(--border);
+      color:var(--text); font-size:12px; font-family:'Inter',sans-serif;
+      outline:none; transition:border-color .2s;
+    }
+    .filter-input:focus,.filter-select:focus { border-color:var(--blue); }
+    .filter-select option { background:var(--navy); }
+    .btn-apply {
+      padding:8px 20px; border-radius:6px;
+      background:linear-gradient(135deg,var(--blue-d),var(--blue));
+      border:none; color:#fff; font-size:12px; letter-spacing:2px;
+      text-transform:uppercase; cursor:pointer; font-family:'Inter',sans-serif;
+      transition:opacity .2s; align-self:flex-end; font-weight:700;
+    }
+    .btn-apply:hover { opacity:.85; }
+    .btn-reset {
+      padding:8px 16px; border-radius:6px;
+      background:transparent; border:1px solid var(--border);
+      color:var(--muted); font-size:12px; letter-spacing:1px;
+      cursor:pointer; font-family:'Inter',sans-serif;
+      transition:all .2s; align-self:flex-end; text-transform:uppercase;
+    }
+    .btn-reset:hover { border-color:var(--red); color:var(--red); }
+
+    /* ── TABS ── */
+    .tabs {
+      display:flex; gap:4px; margin-bottom:24px;
+      background:var(--glass); border:1px solid var(--border);
+      border-radius:8px; padding:4px; width:fit-content; flex-wrap:wrap;
+    }
+    .tab-btn {
+      padding:8px 18px; border-radius:6px; border:none;
+      background:transparent; color:var(--muted);
+      font-family:'Rajdhani',sans-serif; font-size:13px;
+      letter-spacing:2px; font-weight:700; text-transform:uppercase;
+      cursor:pointer; transition:all .2s;
+    }
+    .tab-btn.active { background:rgba(59,130,246,.15); color:var(--blue); border:1px solid rgba(59,130,246,.3); }
+    .tab-pane { display:none; }
+    .tab-pane.active { display:block; }
+
+    /* ── KPI GRID ── */
+    .kpi-grid {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+      gap:14px; margin-bottom:28px;
+    }
+    .kpi-card {
+      background:var(--glass); border:1px solid var(--border);
+      border-radius:10px; padding:20px; position:relative; overflow:hidden;
+      transition:transform .2s, box-shadow .2s, border-color .2s;
+      cursor:pointer;
+    }
+    .kpi-card:hover { transform:translateY(-3px); }
+    .kpi-card.blue:hover   { border-color:var(--blue);   box-shadow:0 8px 28px rgba(59,130,246,.2); }
+    .kpi-card.cyan:hover   { border-color:var(--cyan);   box-shadow:0 8px 28px rgba(34,219,174,.2); }
+    .kpi-card.amber:hover  { border-color:var(--amber);  box-shadow:0 8px 28px rgba(251,191,36,.2); }
+    .kpi-card.purple:hover { border-color:var(--purple); box-shadow:0 8px 28px rgba(167,139,250,.2); }
+    .kpi-card.green:hover  { border-color:var(--green);  box-shadow:0 8px 28px rgba(85,231,139,.2); }
+    .kpi-card.red:hover    { border-color:var(--red);    box-shadow:0 8px 28px rgba(248,113,113,.2); }
+    .kpi-card::after { content:''; position:absolute; top:0;left:0;right:0;height:2px; }
+    .kpi-card.blue::after   { background:linear-gradient(90deg,var(--blue),transparent); }
+    .kpi-card.cyan::after   { background:linear-gradient(90deg,var(--cyan),transparent); }
+    .kpi-card.amber::after  { background:linear-gradient(90deg,var(--amber),transparent); }
+    .kpi-card.purple::after { background:linear-gradient(90deg,var(--purple),transparent); }
+    .kpi-card.green::after  { background:linear-gradient(90deg,var(--green),transparent); }
+    .kpi-card.red::after    { background:linear-gradient(90deg,var(--red),transparent); }
+    .kpi-label { font-size:10px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:10px; }
+    .kpi-val   { font-family:'Rajdhani',sans-serif; font-size:36px; font-weight:700; line-height:1; }
+    .kpi-card.blue   .kpi-val { color:var(--blue); }
+    .kpi-card.cyan   .kpi-val { color:var(--cyan); }
+    .kpi-card.amber  .kpi-val { color:var(--amber); }
+    .kpi-card.purple .kpi-val { color:var(--purple); }
+    .kpi-card.green  .kpi-val { color:var(--green); }
+    .kpi-card.red    .kpi-val { color:var(--red); }
+    .kpi-sub  { font-size:11px; color:var(--muted); margin-top:6px; }
+    .kpi-icon { position:absolute;right:16px;top:16px;font-size:28px;opacity:.15; }
+    .kpi-hint {
+      position:absolute; bottom:9px; right:12px;
+      font-size:9px; letter-spacing:1.5px; text-transform:uppercase;
+      color:var(--muted); opacity:0; transition:opacity .2s; pointer-events:none;
+    }
+    .kpi-card:hover .kpi-hint { opacity:.7; }
+
+    /* ── MODAL DRAWER ── */
+    .modal-overlay {
+      position:fixed; inset:0; z-index:200;
+      background:rgba(0,0,0,.65); backdrop-filter:blur(4px);
+      opacity:0; pointer-events:none; transition:opacity .3s;
+    }
+    .modal-overlay.open { opacity:1; pointer-events:all; }
+    .modal-drawer {
+      position:fixed; top:0; right:0; bottom:0; z-index:201;
+      width:min(920px,96vw);
+      background:#0b1321;
+      border-left:1px solid var(--border);
+      display:flex; flex-direction:column;
+      transform:translateX(100%);
+      transition:transform .35s cubic-bezier(.4,0,.2,1);
+      box-shadow:-8px 0 40px rgba(0,0,0,.6);
+    }
+    .modal-overlay.open .modal-drawer { transform:translateX(0); }
+    .modal-head {
+      padding:16px 22px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:14px; flex-shrink:0;
+    }
+    .modal-bar  { width:4px; height:28px; border-radius:2px; flex-shrink:0; }
+    .modal-head-info { flex:1; min-width:0; }
+    .modal-head-title {
+      font-family:'Rajdhani',sans-serif; font-size:16px;
+      font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    }
+    .modal-head-count { font-size:11px; color:var(--muted); margin-top:1px; }
+    .modal-close {
+      width:34px; height:34px; border-radius:6px;
+      background:var(--glass); border:1px solid var(--border);
+      color:var(--muted); font-size:18px; cursor:pointer; line-height:1;
+      display:flex; align-items:center; justify-content:center;
+      transition:all .2s; flex-shrink:0;
+    }
+    .modal-close:hover { border-color:var(--red); color:var(--red); }
+    .modal-toolbar {
+      padding:10px 22px; border-bottom:1px solid var(--border);
+      display:flex; gap:10px; align-items:center; flex-shrink:0; flex-wrap:wrap;
+    }
+    .modal-search {
+      flex:1; min-width:180px; padding:8px 12px; border-radius:6px;
+      background:var(--glass); border:1px solid var(--border);
+      color:var(--text); font-size:12px; font-family:'Inter',sans-serif;
+      outline:none; transition:border-color .2s;
+    }
+    .modal-search:focus { border-color:var(--blue); }
+    .modal-search::placeholder { color:var(--muted); }
+    .btn-csv {
+      padding:8px 16px; border-radius:6px;
+      background:rgba(34,219,174,.1); border:1px solid rgba(34,219,174,.3);
+      color:var(--cyan); font-size:11px; letter-spacing:2px;
+      text-transform:uppercase; cursor:pointer; font-family:'Inter',sans-serif;
+      transition:all .2s; white-space:nowrap;
+    }
+    .btn-csv:hover { background:rgba(34,219,174,.2); }
+    .modal-body { flex:1; overflow:auto; }
+    .modal-table { width:100%; border-collapse:collapse; font-size:12px; }
+    .modal-table thead { position:sticky; top:0; background:#080f1c; z-index:2; }
+    .modal-table th {
+      padding:10px 14px; text-align:left; font-size:10px; letter-spacing:2px;
+      color:var(--muted); text-transform:uppercase; font-weight:600; white-space:nowrap;
+      border-bottom:1px solid var(--border);
+    }
+    .modal-table td {
+      padding:9px 14px; border-bottom:1px solid rgba(30,58,138,.15);
+      white-space:nowrap; color:var(--text); max-width:220px;
+      overflow:hidden; text-overflow:ellipsis;
+    }
+    .modal-table tr:hover td { background:rgba(59,130,246,.06); }
+    .modal-footer {
+      padding:9px 22px; border-top:1px solid var(--border);
+      font-size:11px; color:var(--muted); flex-shrink:0;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+
+    /* ── CHARTS ── */
+    .charts-row   { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px; }
+    .charts-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:24px; }
+    @media(max-width:900px){ .charts-row-3{ grid-template-columns:1fr 1fr; } }
+    @media(max-width:700px){ .charts-row,.charts-row-3{ grid-template-columns:1fr; } }
+    .chart-card {
+      background:var(--glass); border:1px solid var(--border);
+      border-radius:10px; padding:20px;
+    }
+    .chart-title {
+      font-family:'Rajdhani',sans-serif; font-size:13px; letter-spacing:2px;
+      color:var(--blue); text-transform:uppercase; margin-bottom:16px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .chart-title::before { content:''; width:3px; height:14px; background:var(--blue); border-radius:2px; }
+    canvas { max-height:220px; }
+
+    /* ── RANK LIST ── */
+    .rank-list { display:flex; flex-direction:column; gap:9px; }
+    .rank-item { display:flex; align-items:center; gap:10px; }
+    .rank-num  { width:20px; font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; color:var(--muted); flex-shrink:0; text-align:right; }
+    .rank-label{ flex:1; font-size:12px; color:var(--text); min-width:0; }
+    .rank-label span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .rank-bar-wrap { flex:1; height:6px; background:rgba(30,58,138,.4); border-radius:3px; overflow:hidden; min-width:50px; }
+    .rank-bar  { height:100%; border-radius:3px; transition:width .6s ease; }
+    .rank-val  { font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; flex-shrink:0; width:46px; text-align:right; }
+
+    /* ── TABLA ── */
+    .table-card { background:var(--glass); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:20px; }
+    .table-header {
+      padding:16px 20px; display:flex; align-items:center; justify-content:space-between;
+      border-bottom:1px solid var(--border);
+    }
+    .table-header-title {
+      font-family:'Rajdhani',sans-serif; font-size:13px; letter-spacing:2px;
+      color:var(--blue); text-transform:uppercase; display:flex; align-items:center; gap:8px;
+    }
+    .table-header-title::before { content:''; width:3px; height:14px; background:var(--blue); border-radius:2px; }
+    .table-count { font-size:11px; color:var(--muted); }
+    .table-wrap  { overflow-x:auto; max-height:400px; overflow-y:auto; }
+    table { width:100%; border-collapse:collapse; }
+    thead { position:sticky; top:0; background:var(--surface); z-index:2; }
+    th {
+      padding:10px 14px; text-align:left; font-size:10px; letter-spacing:2px;
+      color:var(--muted); text-transform:uppercase; font-weight:600; white-space:nowrap;
+      border-bottom:1px solid var(--border);
+    }
+    td { padding:10px 14px; font-size:12px; border-bottom:1px solid rgba(30,58,138,.2); white-space:nowrap; }
+    tr:hover td { background:rgba(59,130,246,.04); }
+
+    .badge {
+      display:inline-block; padding:2px 8px; border-radius:3px;
+      font-size:10px; letter-spacing:1px; font-weight:600; text-transform:uppercase;
+    }
+    .badge-obl  { background:rgba(59,130,246,.15); color:var(--blue); }
+    .badge-part { background:rgba(167,139,250,.15); color:var(--purple); }
+    .badge-priv { background:rgba(34,219,174,.15);  color:var(--cyan); }
+    .badge-other{ background:rgba(148,163,184,.1);  color:var(--muted); }
+
+    /* ── COBERTURA CARDS ── */
+    .coberturas-grid {
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+      gap:12px; margin-bottom:24px;
+    }
+    .cobertura-card {
+      background:var(--glass); border:1px solid var(--border);
+      border-radius:10px; padding:18px; transition:all .2s;
+    }
+    .cobertura-card:hover { border-color:var(--blue); box-shadow:0 4px 20px rgba(59,130,246,.12); }
+    .cob-nombre { font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:700; letter-spacing:1px; margin-bottom:10px; }
+    .cob-stats  { display:flex; flex-direction:column; gap:5px; }
+    .cob-stat   { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+    .cob-stat-val { font-weight:600; }
+    .cob-bar    { height:4px; border-radius:2px; margin-top:10px; background:rgba(30,58,138,.4); overflow:hidden; }
+    .cob-bar-fill { height:100%; border-radius:2px; background:var(--blue); transition:width .6s; }
+
+    /* ── EMPTY ── */
+    .empty-state { text-align:center; padding:50px 20px; color:var(--muted); }
+    .empty-state .e-icon { font-size:36px; margin-bottom:10px; }
+    .empty-state .e-text { font-size:12px; letter-spacing:1px; }
+
+    ::-webkit-scrollbar { width:4px; height:4px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:rgba(59,130,246,.2); border-radius:2px; }
+
+    .fade-in { animation:fadeIn .4s ease both; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);} }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <a href="index.html" class="topbar-logo" style="text-decoration:none">SP·CD</a>
+  <div class="topbar-sep"></div>
+  <div class="topbar-crumbs">
+    <span>Inicio</span><span>›</span>
+    <span id="bc-sede">Sede</span><span>›</span>
+    <span class="crumb-active">ADMINISTRATIVO</span>
+  </div>
+  <div class="topbar-right">
+    <div class="sede-chip" id="top-sede">—</div>
+    <a href="index.html?screen=roles" class="btn-back-top">← Volver</a>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ESTADO DATOS -->
+  <div id="upload-zone">
+    <svg viewBox="0 0 200 230" width="120" height="138" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:8px">
+      <rect x="10" y="10" width="180" height="160" rx="24" fill="#0a1628" stroke="#1e3a8a" stroke-width="2"/>
+      <path d="M82 52 L82 44 Q82 38 88 38 L112 38 Q118 38 118 44 L118 52" fill="none" stroke="#3B82F6" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="45" y="52" width="110" height="72" rx="8" fill="none" stroke="#3B82F6" stroke-width="3.5"/>
+      <line x1="45" y1="75" x2="155" y2="75" stroke="#3B82F6" stroke-width="2" stroke-opacity="0.5"/>
+      <rect x="93" y="69" width="14" height="12" rx="2" fill="none" stroke="#3B82F6" stroke-width="2.5"/>
+      <text x="100" y="200" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="15" font-weight="700" fill="#22DBAE" letter-spacing="2">MÓDULO</text>
+      <text x="100" y="222" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="15" font-weight="700" fill="#22DBAE" letter-spacing="1">ADMINISTRATIVO</text>
+    </svg>
+    <div class="upload-sub" id="upload-sub-text">Cargando datos...</div>
+    <div id="data-status"></div>
+  </div>
+
+  <!-- SUMMARY BAR -->
+  <div class="summary-bar" id="summary-bar">
+    <div class="summary-item">
+      <div class="summary-item-label">Total Turnos</div>
+      <div class="summary-item-val" id="sum-total" style="color:var(--blue)">—</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-item-label">Prácticas Realizadas</div>
+      <div class="summary-item-val" id="sum-rea" style="color:var(--cyan)">—</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-item-label">Coseguros</div>
+      <div class="summary-item-val" id="sum-coseg" style="color:var(--red)">—</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-item-label">Aseguradoras</div>
+      <div class="summary-item-val" id="sum-aseg" style="color:var(--purple)">—</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-item-label">Derivantes</div>
+      <div class="summary-item-val" id="sum-deriv" style="color:var(--green)">—</div>
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters-bar" id="filters-bar">
+    <div class="filter-group">
+      <span class="filter-label">Fecha desde</span>
+      <input type="date" id="f-desde" class="filter-input"/>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Fecha hasta</span>
+      <input type="date" id="f-hasta" class="filter-input"/>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Tipo Cobertura</span>
+      <select id="f-cobertura" class="filter-select"><option value="">Todas</option></select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Aseguradora</span>
+      <select id="f-aseguradora" class="filter-select"><option value="">Todas</option></select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Tipo Turno</span>
+      <select id="f-tipoturno" class="filter-select"><option value="">Todos</option></select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Médico Derivante</span>
+      <select id="f-derivante" class="filter-select"><option value="">Todos</option></select>
+    </div>
+    <button class="btn-apply" onclick="applyFilters()">Aplicar</button>
+    <button class="btn-reset"  onclick="resetFilters()">Limpiar</button>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid fade-in">
+    <div class="kpi-card red" onclick="openModal('instderiv')">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-label">Institución Derivante</div>
+      <div class="kpi-val" id="kpi-instderiv">—</div>
+      <div class="kpi-sub" id="kpi-instderiv-sub">Probable error</div>
+      <div class="kpi-hint">ver detalle →</div>
+    </div>
+    <div class="kpi-card red" onclick="openModal('derivantes')">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-label">Sin Derivantes</div>
+      <div class="kpi-val" id="kpi-derivantes">—</div>
+      <div class="kpi-sub" id="kpi-deriv-sub">sin dato o "A CONFIRMAR"</div>
+      <div class="kpi-hint">ver detalle →</div>
+    </div>
+    <div class="kpi-card red" onclick="openModal('coseguros')">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-label">Coseguros</div>
+      <div class="kpi-val" id="kpi-coseguros">—</div>
+      <div class="kpi-sub" id="kpi-coseg-sub">errores de coseguro</div>
+      <div class="kpi-hint">ver detalle →</div>
+    </div>
+    <div class="kpi-card purple" onclick="openModal('aseguradoras')">
+      <div class="kpi-icon">🏢</div>
+      <div class="kpi-label">Aseguradoras</div>
+      <div class="kpi-val" id="kpi-aseguradoras">—</div>
+      <div class="kpi-sub" id="kpi-aseg-sub">coberturas distintas</div>
+      <div class="kpi-hint">ver detalle →</div>
+    </div>
+    <div class="kpi-card red" onclick="openModal('sinreferencia')">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-label">Sin Nº Referencia</div>
+      <div class="kpi-val" id="kpi-referencia">—</div>
+      <div class="kpi-sub" id="kpi-ref-sub">ID 1665: vacío o dígitos inválidos</div>
+      <div class="kpi-hint">ver detalle →</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-resumen',this)">Resumen</button>
+    <button class="tab-btn"        onclick="switchTab('tab-derivantes',this)">Derivantes</button>
+    <button class="tab-btn"        onclick="switchTab('tab-coberturas',this)">Coberturas</button>
+    <button class="tab-btn"        onclick="switchTab('tab-coseguros',this)">Coseguros</button>
+    <button class="tab-btn"        onclick="switchTab('tab-detalle',this)">Detalle</button>
+  </div>
+
+  <!-- TAB RESUMEN -->
+  <div class="tab-pane active" id="tab-resumen">
+    <div class="charts-row fade-in">
+      <div class="chart-card">
+        <div class="chart-title">Turnos por Tipo de Cobertura</div>
+        <canvas id="chart-cobertura"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Tipo de Turno</div>
+        <canvas id="chart-tipoturno"></canvas>
+      </div>
+    </div>
+    <div class="charts-row-3 fade-in">
+      <div class="chart-card">
+        <div class="chart-title">Top Aseguradoras</div>
+        <div class="rank-list" id="rank-aseguradoras">
+          <div class="empty-state"><div class="e-icon">🏢</div><div class="e-text">Sin datos</div></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Top Médicos Derivantes</div>
+        <div class="rank-list" id="rank-derivantes-top">
+          <div class="empty-state"><div class="e-icon">👨‍⚕️</div><div class="e-text">Sin datos</div></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Top Instituciones Derivantes</div>
+        <div class="rank-list" id="rank-instituciones">
+          <div class="empty-state"><div class="e-icon">🏥</div><div class="e-text">Sin datos</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB DERIVANTES -->
+  <div class="tab-pane" id="tab-derivantes">
+    <div class="charts-row fade-in">
+      <div class="chart-card">
+        <div class="chart-title">Derivaciones por Día</div>
+        <canvas id="chart-deriv-dias"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Top 10 Derivantes</div>
+        <canvas id="chart-deriv-top"></canvas>
+      </div>
+    </div>
+    <div class="table-card fade-in">
+      <div class="table-header">
+        <div class="table-header-title">Médicos Derivantes</div>
+        <div class="table-count" id="count-derivantes">—</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th>
+            <th>Médico Derivante</th>
+            <th>Matrícula</th>
+            <th>Inst. Derivante</th>
+            <th>Derivaciones</th>
+            <th>Coseguros Generados</th>
+            <th>Prestación más frecuente</th>
+          </tr></thead>
+          <tbody id="tbody-derivantes"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB COBERTURAS -->
+  <div class="tab-pane" id="tab-coberturas">
+    <div class="coberturas-grid" id="coberturas-grid">
+      <div class="empty-state"><div class="e-icon">🏥</div><div class="e-text">Sin datos</div></div>
+    </div>
+    <div class="charts-row fade-in">
+      <div class="chart-card">
+        <div class="chart-title">Distribución de Coberturas</div>
+        <canvas id="chart-cob-dist"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Coseguros por Cobertura</div>
+        <canvas id="chart-cob-coseg"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB COSEGUROS -->
+  <div class="tab-pane" id="tab-coseguros">
+    <div class="charts-row fade-in">
+      <div class="chart-card">
+        <div class="chart-title">Coseguros por Día</div>
+        <canvas id="chart-coseg-dias"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Coseguros por Aseguradora</div>
+        <canvas id="chart-coseg-aseg"></canvas>
+      </div>
+    </div>
+    <div class="table-card fade-in">
+      <div class="table-header">
+        <div class="table-header-title">Detalle Coseguros</div>
+        <div class="table-count" id="count-coseguros">—</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Fecha</th>
+            <th>Turno N°</th>
+            <th>Paciente</th>
+            <th>Nº Afiliado</th>
+            <th>Aseguradora</th>
+            <th>Tipo Cobertura</th>
+            <th>Coseguro $</th>
+            <th>Nº Referencia</th>
+          </tr></thead>
+          <tbody id="tbody-coseguros"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB DETALLE -->
+  <div class="tab-pane" id="tab-detalle">
+    <div class="table-card fade-in">
+      <div class="table-header">
+        <div class="table-header-title">Detalle Completo</div>
+        <div class="table-count" id="count-detalle">—</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Fecha</th>
+            <th>Turno N°</th>
+            <th>Paciente</th>
+            <th>Tipo Turno</th>
+            <th>Tipo Cobertura</th>
+            <th>Aseguradora</th>
+            <th>Nº Afiliado</th>
+            <th>Médico Derivante</th>
+            <th>Inst. Derivante</th>
+            <th>Nº Referencia</th>
+            <th>Coseguro $</th>
+            <th>Estado</th>
+          </tr></thead>
+          <tbody id="tbody-detalle"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ══════ MODAL DRAWER ══════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal-drawer" id="modal-drawer">
+    <div class="modal-head">
+      <div class="modal-bar" id="modal-bar"></div>
+      <div class="modal-head-info">
+        <div class="modal-head-title" id="modal-title">Detalle</div>
+        <div class="modal-head-count" id="modal-count"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-toolbar">
+      <input class="modal-search" id="modal-search" type="text"
+             placeholder="🔍  Buscar por paciente, DNI, derivante…"
+             oninput="filterModal(this.value)"/>
+      <button class="btn-csv" onclick="exportExcel()">⬇ Exportar Excel</button>
+    </div>
+    <div class="modal-body">
+      <table class="modal-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Turno N°</th>
+            <th>Paciente</th>
+            <th>Tipo Doc.</th>
+            <th>DNI / Doc.</th>
+            <th>Nº Afiliado</th>
+            <th>Sexo</th>
+            <th>Edad</th>
+            <th>Localidad</th>
+            <th>Aseguradora</th>
+            <th>Tipo Cobertura</th>
+            <th>Tipo Turno</th>
+            <th>Derivante</th>
+            <th>Institución Deriv.</th>
+            <th>Operador</th>
+            <th>Matrícula</th>
+            <th>Nº Referencia</th>
+            <th>Prestación</th>
+            <th>Coseguro $</th>
+            <th>ID Aseguradora</th>
+            <th>Cuenta</th>
+            <th>Neto Unitario</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="modal-tbody"></tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <span id="modal-footer-count"></span>
+      <span>Presioná <kbd style="background:var(--glass);padding:1px 6px;border-radius:3px;border:1px solid var(--border)">Esc</kbd> para cerrar</span>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+/* ══════════════════════════════════
+   STORAGE (IndexedDB)
+══════════════════════════════════ */
+const SPCD_DB = 'spcd_storage';
+const SPCD_STORE = 'data';
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(SPCD_DB, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(SPCD_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbLoad(key) {
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(SPCD_STORE, 'readonly');
+    const req = tx.objectStore(SPCD_STORE).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }));
+}
+
+/* ══════════════════════════════════
+   ESTADO
+══════════════════════════════════ */
+let rawData  = [];
+let filtered = [];
+let charts   = {};
+
+/* ══════════════════════════════════
+   INIT
+══════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  const sede = localStorage.getItem('spcd_sede') || '';
+  document.getElementById('bc-sede').textContent  = sede || 'Sede';
+  document.getElementById('top-sede').textContent = sede || '—';
+
+  dbLoad('spcd_data_full').then(data => {
+    if (data && data.length > 0) {
+      rawData = data;
+      onDataLoaded(rawData);
+    } else {
+      document.getElementById('upload-sub-text').textContent = '⚠️ No hay datos cargados. Volvé a Inicio y cargá el archivo Excel.';
+    }
+  }).catch(e => {
+    document.getElementById('upload-sub-text').textContent = '⚠️ Error al leer datos. Volvé a cargar el Excel desde Inicio.';
+  });
+});
+
+/* ══════════════════════════════════
+   ON DATA LOADED
+══════════════════════════════════ */
+function onDataLoaded(data) {
+  document.getElementById('upload-zone').classList.add('has-data');
+  const uploadDate = localStorage.getItem('spcd_upload_date') || '';
+  document.getElementById('upload-sub-text').textContent = `✅  ${data.length.toLocaleString()} registros cargados`;
+  document.getElementById('data-status').textContent = uploadDate ? `Última actualización: ${uploadDate}` : '';
+  populateFilters(data);
+  document.getElementById('filters-bar').style.display  = 'flex';
+  document.getElementById('summary-bar').style.display  = 'flex';
+  filtered = [...data];
+  render(filtered);
+}
+
+/* ══════════════════════════════════
+   FILTROS
+══════════════════════════════════ */
+function populateFilters(data) {
+  const fechas = data.map(r => parseDate(r['Turno Fecha'])).filter(Boolean)
+    .map(d => d.toISOString().slice(0,10)).sort();
+  if (fechas.length) {
+    document.getElementById('f-desde').value = fechas[0];
+    document.getElementById('f-hasta').value = fechas[fechas.length-1];
+  }
+  fillSelect('f-cobertura',   [...new Set(data.map(r => r['Tipo Cobertura']).filter(Boolean))].sort());
+  fillSelect('f-aseguradora', [...new Set(data.map(r => r['Aseguradora']).filter(Boolean))].sort());
+  fillSelect('f-tipoturno',   [...new Set(data.map(r => r['Tipo Turno']).filter(Boolean))].sort());
+  fillSelect('f-derivante',   [...new Set(data.map(r => r['Derivante']).filter(Boolean))].sort());
+}
+
+function fillSelect(id, values) {
+  const sel = document.getElementById(id);
+  sel.innerHTML = '<option value="">Todos</option>';
+  values.forEach(v => { const o=document.createElement('option'); o.value=v; o.textContent=v.slice(0,50); sel.appendChild(o); });
+}
+
+function applyFilters() {
+  const desde   = document.getElementById('f-desde').value;
+  const hasta   = document.getElementById('f-hasta').value;
+  const cob     = document.getElementById('f-cobertura').value;
+  const aseg    = document.getElementById('f-aseguradora').value;
+  const tipo    = document.getElementById('f-tipoturno').value;
+  const deriv   = document.getElementById('f-derivante').value;
+  filtered = rawData.filter(r => {
+    const fd = parseDate(r['Turno Fecha']); if (!fd) return false;
+    const ds = fd.toISOString().slice(0,10);
+    if (desde && ds < desde) return false;
+    if (hasta && ds > hasta) return false;
+    if (cob  && r['Tipo Cobertura'] !== cob)  return false;
+    if (aseg && r['Aseguradora']    !== aseg) return false;
+    if (tipo && r['Tipo Turno']     !== tipo) return false;
+    if (deriv&& r['Derivante']      !== deriv)return false;
+    return true;
+  });
+  render(filtered);
+}
+
+function resetFilters() {
+  populateFilters(rawData);
+  ['f-cobertura','f-aseguradora','f-tipoturno','f-derivante']
+    .forEach(id => document.getElementById(id).value = '');
+  filtered = [...rawData];
+  render(filtered);
+}
+
+/* ══════════════════════════════════
+   RENDER
+══════════════════════════════════ */
+function render(data) {
+  calcKPIs(data);
+  calcSummaryBar(data);
+  renderChartCobertura(data);
+  renderChartTipoTurno(data);
+  renderRankAseguradoras(data);
+  renderRankDerivantes(data);
+  renderRankInstituciones(data);
+  renderChartDerivDias(data);
+  renderChartDerivTop(data);
+  renderTablaDerivantes(data);
+  renderTabCoberturas(data);
+  renderTabCoseguros(data);
+  renderTabDetalle(data);
+}
+
+/* ══════════════════════════════════
+   SUMMARY BAR
+══════════════════════════════════ */
+function calcSummaryBar(data) {
+  const reaData = data.filter(r => r['Estado']==='REA');
+
+  // Total Turnos: contar Turno N° únicos (duplicados cuentan como 1)
+  const turnosUnicos = new Set(reaData.map(r => r['Turno N°']).filter(Boolean)).size;
+
+  // Prácticas Realizadas: excluir prestaciones que no son prácticas
+  const noEsPractica = ['MATERIAL','SET DE BOMBA','COSEGURO','RADIOFARMACO','NC/ND','AGUJAS','NOTA'];
+  const practicas = reaData.filter(r => {
+    const prest = (r['Prestación']||r['Prestacion']||'').trim().toUpperCase();
+    return !noEsPractica.some(excl => prest.startsWith(excl));
+  });
+
+  const cosegErr = reaData.filter(r => {
+    const idAseg = String(r['ID Aseguradora']||'').trim();
+    const cuenta = (r['Cuenta']||'').trim().toUpperCase();
+    const prest  = (r['Prestación']||r['Prestacion']||'').trim().toUpperCase();
+    const neto   = parseFloat(r['Neto Unitario']||0);
+    return idAseg === '1665' && cuenta.includes('OSEP') && prest === 'COSEGURO' && neto === 0;
+  }).length;
+  const aseg  = new Set(reaData.map(r=>r['Aseguradora']).filter(Boolean)).size;
+  const deriv = new Set(reaData.map(r=>r['Derivante']).filter(Boolean)).size;
+  document.getElementById('sum-total').textContent = turnosUnicos.toLocaleString();
+  document.getElementById('sum-rea').textContent   = practicas.length.toLocaleString();
+  document.getElementById('sum-coseg').textContent = cosegErr.toLocaleString() + ' errores';
+  document.getElementById('sum-aseg').textContent  = aseg;
+  document.getElementById('sum-deriv').textContent = deriv;
+}
+
+/* ══════════════════════════════════
+   ERROR INSTITUCIÓN DERIVANTE
+   Si Inst Derivante = FUESMEN y Operador está en lista → error
+══════════════════════════════════ */
+const OPERADORES_FUESMEN = new Set([
+  'EGRANADO','JAVILA','ZABRAHAM','JMONICA','ITORRES','MBENITEZ',
+  'ISKAMLEC','FSTEINBERG','FBATTISTELLA','MCANEVA','FCORNEJO',
+  'YJOFRE','SPITRELLA','VFORNI','MOROSCO'
+]);
+
+function esErrorInstDerivante(r) {
+  const inst = (r['Inst Derivante']||'').trim().toUpperCase();
+  if (inst !== 'FUESMEN') return false;
+  const op = (r['Operador']||'').trim().toUpperCase();
+  return OPERADORES_FUESMEN.has(op);
+}
+
+/* ══════════════════════════════════
+   ERROR DE REFERENCIA
+   Solo ID Aseguradora = 1665.
+   Error si: vacío, o dígitos no son 5, 9, 12 o 13.
+══════════════════════════════════ */
+function esErrorReferencia(r) {
+  const idAseg = String(r['ID Aseguradora']||'').trim();
+  if (idAseg !== '1665') return false; // solo mirar ID 1665
+  const ref = String(r['Nº Referencia']||'').trim();
+  if (!ref) return true; // vacío → error
+  const digits = ref.replace(/\D/g, ''); // solo dígitos
+  const len = digits.length;
+  if (len === 1 && digits === '1') return false; // "1" es válido
+  if (len !== 5 && len !== 9 && len !== 12 && len !== 13) return true; // largo inválido → error
+  return false;
+}
+
+/* ══════════════════════════════════
+   KPIs
+══════════════════════════════════ */
+function calcKPIs(data) {
+  // Solo considerar registros con Estado = REA (excluye AUS y otros)
+  const rea = data.filter(r => r['Estado'] === 'REA');
+
+  // Institución Derivante: error si Inst Derivante = FUESMEN y Operador está en la lista
+  const instDerivErr = rea.filter(r => esErrorInstDerivante(r));
+  document.getElementById('kpi-instderiv').textContent = instDerivErr.length.toLocaleString();
+  document.getElementById('kpi-instderiv-sub').textContent = `Probable error`;
+
+  const derivErr = rea.filter(r => {
+    const d = (r['Derivante']||'').trim().toUpperCase();
+    return !d || d === 'A CONFIRMAR';
+  });
+  document.getElementById('kpi-derivantes').textContent = derivErr.length.toLocaleString();
+  document.getElementById('kpi-deriv-sub').textContent  = `${rea.length ? ((derivErr.length/rea.length)*100).toFixed(1) : 0}% de REA`;
+
+  // Error coseguro: ID Aseguradora=1665, Cuenta contiene OSEP, Prestación=COSEGURO, Neto Unitario=0
+  const cosegErr = rea.filter(r => {
+    const idAseg = String(r['ID Aseguradora']||'').trim();
+    const cuenta = (r['Cuenta']||'').trim().toUpperCase();
+    const prest  = (r['Prestación']||r['Prestacion']||'').trim().toUpperCase();
+    const neto   = parseFloat(r['Neto Unitario']||0);
+    return idAseg === '1665' && cuenta.includes('OSEP') && prest === 'COSEGURO' && neto === 0;
+  });
+  document.getElementById('kpi-coseguros').textContent = cosegErr.length.toLocaleString();
+  document.getElementById('kpi-coseg-sub').textContent = `${rea.length ? ((cosegErr.length/rea.length)*100).toFixed(1) : 0}% de REA`;
+
+  const asegSet = new Set(rea.map(r=>r['Aseguradora']).filter(Boolean));
+  document.getElementById('kpi-aseguradoras').textContent = asegSet.size;
+  document.getElementById('kpi-aseg-sub').textContent = [...asegSet].slice(0,2).join(', ') || '—';
+
+  const sinRef = rea.filter(r => esErrorReferencia(r)).length;
+  document.getElementById('kpi-referencia').textContent = sinRef.toLocaleString();
+  const total1665 = rea.filter(r => String(r['ID Aseguradora']||'').trim()==='1665').length;
+  document.getElementById('kpi-ref-sub').textContent = `${total1665 ? ((sinRef/total1665)*100).toFixed(1) : 0}% de ID 1665`;
+}
+
+/* ══════════════════════════════════
+   CHART COBERTURA (Donut)
+══════════════════════════════════ */
+function renderChartCobertura(data) {
+  const byCob = groupBy(data, r => r['Tipo Cobertura']||'Sin datos');
+  const sorted = Object.entries(byCob).sort((a,b)=>b[1].length-a[1].length).slice(0,6);
+  const colors = ['rgba(59,130,246,.75)','rgba(34,219,174,.7)','rgba(167,139,250,.7)',
+                  'rgba(251,191,36,.7)','rgba(248,113,113,.7)','rgba(85,231,139,.7)'];
+  makeChart('chart-cobertura','doughnut',
+    sorted.map(([k])=>k), sorted.map(([,v])=>v.length), colors, {cutout:'60%'});
+}
+
+/* ══════════════════════════════════
+   CHART TIPO TURNO (Bar)
+══════════════════════════════════ */
+function renderChartTipoTurno(data) {
+  const byTipo = groupBy(data, r => r['Tipo Turno']||'Sin datos');
+  const sorted = Object.entries(byTipo).sort((a,b)=>b[1].length-a[1].length);
+  makeChart('chart-tipoturno','bar',
+    sorted.map(([k])=>k), sorted.map(([,v])=>v.length),
+    sorted.map((_,i) => `hsla(${210+i*40},70%,60%,.7)`));
+}
+
+/* ══════════════════════════════════
+   RANKS RESUMEN
+══════════════════════════════════ */
+function renderRankAseguradoras(data) {
+  const by = groupBy(data, r=>r['Aseguradora']||'Sin datos');
+  buildRank('rank-aseguradoras', by, 8, 'var(--purple)');
+}
+function renderRankDerivantes(data) {
+  const by = groupBy(data, r=>r['Derivante']||'Sin datos');
+  buildRank('rank-derivantes-top', by, 8, 'var(--cyan)');
+}
+function renderRankInstituciones(data) {
+  const by = groupBy(data, r=>r['Inst Derivante']||'Sin datos');
+  buildRank('rank-instituciones', by, 8, 'var(--green)');
+}
+
+/* ══════════════════════════════════
+   TAB DERIVANTES — charts
+══════════════════════════════════ */
+function renderChartDerivDias(data) {
+  const byDay = groupBy(data, r=>toDateStr(parseDate(r['Turno Fecha'])));
+  const labels = Object.keys(byDay).filter(Boolean).sort().slice(-30);
+  makeChart('chart-deriv-dias','bar',
+    labels.map(l=>l.slice(5)),
+    labels.map(d=>byDay[d].length),
+    'rgba(59,130,246,.65)');
+}
+
+function renderChartDerivTop(data) {
+  const by = groupBy(data, r=>r['Derivante']||'Sin datos');
+  const sorted = Object.entries(by).sort((a,b)=>b[1].length-a[1].length).slice(0,10);
+  makeChart('chart-deriv-top','bar',
+    sorted.map(([k])=>k.split(',')[0].slice(0,18)),
+    sorted.map(([,v])=>v.length),
+    'rgba(34,219,174,.65)',
+    {indexAxis:'y'});
+}
+
+/* ══════════════════════════════════
+   TABLA DERIVANTES
+══════════════════════════════════ */
+function renderTablaDerivantes(data) {
+  const byDeriv = groupBy(data, r=>r['Derivante']||'');
+  const sorted  = Object.entries(byDeriv).filter(([k])=>k).sort((a,b)=>b[1].length-a[1].length);
+  document.getElementById('count-derivantes').textContent = `${sorted.length} derivantes`;
+  document.getElementById('tbody-derivantes').innerHTML = sorted.slice(0,100).map(([med,rows],i) => {
+    const matricula  = rows[0]?.['Matrícula'] || '—';
+    const inst       = rows[0]?.['Inst Derivante'] || '—';
+    const cosegTotal = rows.reduce((s,r)=>s+(parseFloat(r['Coseguro'])||0),0);
+    const prestCount = groupBy(rows, r=>r['Prestación']||'');
+    const topPrest   = Object.entries(prestCount).sort((a,b)=>b[1].length-a[1].length)[0]?.[0]||'—';
+    return `<tr>
+      <td style="color:var(--muted);font-family:'Rajdhani',sans-serif">${i+1}</td>
+      <td style="color:var(--cyan);font-weight:600">${med.slice(0,28)}</td>
+      <td style="color:var(--muted)">${matricula}</td>
+      <td>${inst.slice(0,22)}</td>
+      <td style="font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:var(--blue)">${rows.length}</td>
+      <td style="color:var(--amber)">${cosegTotal > 0 ? '$'+cosegTotal.toLocaleString('es-AR',{maximumFractionDigits:0}) : '—'}</td>
+      <td style="color:var(--muted)" title="${topPrest}">${topPrest.slice(0,30)}…</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   TAB COBERTURAS
+══════════════════════════════════ */
+function renderTabCoberturas(data) {
+  const byCob = groupBy(data, r=>r['Tipo Cobertura']||'Sin datos');
+  const sorted = Object.entries(byCob).sort((a,b)=>b[1].length-a[1].length);
+  const maxCnt = sorted[0]?.[1].length || 1;
+  const grid   = document.getElementById('coberturas-grid');
+
+  grid.innerHTML = sorted.map(([cob, rows]) => {
+    const pct      = ((rows.length/maxCnt)*100).toFixed(0);
+    const coseg    = rows.reduce((s,r)=>s+(parseFloat(r['Coseguro'])||0),0);
+    const asegurad = new Set(rows.map(r=>r['Aseguradora']).filter(Boolean)).size;
+    const badgeCls = cob==='OBL'?'badge-obl':cob==='PART'?'badge-part':cob.includes('PRIV')?'badge-priv':'badge-other';
+    return `<div class="cobertura-card">
+      <div class="cob-nombre"><span class="badge ${badgeCls}">${cob}</span></div>
+      <div class="cob-stats">
+        <div class="cob-stat"><span>Turnos</span><span class="cob-stat-val" style="color:var(--blue)">${rows.length.toLocaleString()}</span></div>
+        <div class="cob-stat"><span>Coseguros</span><span class="cob-stat-val" style="color:var(--amber)">${coseg>0?'$'+coseg.toLocaleString('es-AR',{maximumFractionDigits:0}):'—'}</span></div>
+        <div class="cob-stat"><span>Aseguradoras</span><span class="cob-stat-val" style="color:var(--purple)">${asegurad}</span></div>
+      </div>
+      <div class="cob-bar"><div class="cob-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  // Charts cobertura
+  const colors = ['rgba(59,130,246,.7)','rgba(167,139,250,.7)','rgba(34,219,174,.7)',
+                  'rgba(251,191,36,.7)','rgba(85,231,139,.7)','rgba(248,113,113,.7)'];
+  makeChart('chart-cob-dist','doughnut',
+    sorted.map(([k])=>k), sorted.map(([,v])=>v.length), colors, {cutout:'60%'});
+
+  const cobCoseg = sorted.map(([,v]) => v.reduce((s,r)=>s+(parseFloat(r['Coseguro'])||0),0));
+  makeChart('chart-cob-coseg','bar',
+    sorted.map(([k])=>k), cobCoseg,
+    sorted.map((_,i)=>colors[i%colors.length]));
+}
+
+/* ══════════════════════════════════
+   TAB COSEGUROS
+══════════════════════════════════ */
+function renderTabCoseguros(data) {
+  const conCoseg = data.filter(r=>parseFloat(r['Coseguro'])>0);
+
+  // chart por día
+  const byDay = groupBy(conCoseg, r=>toDateStr(parseDate(r['Turno Fecha'])));
+  const dias  = Object.keys(byDay).filter(Boolean).sort().slice(-30);
+  makeChart('chart-coseg-dias','bar',
+    dias.map(d=>d.slice(5)),
+    dias.map(d=>byDay[d].reduce((s,r)=>s+(parseFloat(r['Coseguro'])||0),0)),
+    'rgba(251,191,36,.65)');
+
+  // chart por aseguradora
+  const byAseg = groupBy(conCoseg, r=>r['Aseguradora']||'Sin datos');
+  const sortedA = Object.entries(byAseg)
+    .map(([k,v])=>[k, v.reduce((s,r)=>s+(parseFloat(r['Coseguro'])||0),0)])
+    .sort((a,b)=>b[1]-a[1]).slice(0,8);
+  makeChart('chart-coseg-aseg','bar',
+    sortedA.map(([k])=>k.slice(0,20)),
+    sortedA.map(([,v])=>v),
+    'rgba(167,139,250,.65)',
+    {indexAxis:'y'});
+
+  // tabla
+  document.getElementById('count-coseguros').textContent = `${conCoseg.length.toLocaleString()} registros con coseguro`;
+  document.getElementById('tbody-coseguros').innerHTML = conCoseg.slice(0,200).map(r => {
+    const fecha = parseDate(r['Turno Fecha']);
+    const cobCls = r['Tipo Cobertura']==='OBL'?'badge-obl':r['Tipo Cobertura']==='PART'?'badge-part':'badge-other';
+    return `<tr>
+      <td>${fecha ? fecha.toLocaleDateString('es-AR') : '—'}</td>
+      <td style="color:var(--muted)">${r['Turno N°']||'—'}</td>
+      <td>${(r['Paciente']||'').slice(0,22)}</td>
+      <td style="color:var(--muted)">${r['Nº Afiliado']||'—'}</td>
+      <td>${(r['Aseguradora']||'—').slice(0,20)}</td>
+      <td><span class="badge ${cobCls}">${r['Tipo Cobertura']||'—'}</span></td>
+      <td style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--amber)">$${Number(r['Coseguro']||0).toLocaleString('es-AR')}</td>
+      <td style="color:var(--muted)">${r['Nº Referencia']||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   TAB DETALLE
+══════════════════════════════════ */
+function renderTabDetalle(data) {
+  document.getElementById('count-detalle').textContent =
+    `${data.length.toLocaleString()} registros${data.length>300?' (mostrando 300)':''}`;
+  document.getElementById('tbody-detalle').innerHTML = data.slice(0,300).map(r => {
+    const fecha  = parseDate(r['Turno Fecha']);
+    const cobCls = r['Tipo Cobertura']==='OBL'?'badge-obl':r['Tipo Cobertura']==='PART'?'badge-part':'badge-other';
+    const estCls = r['Estado']==='REA'?'badge-ok':r['Estado']==='SUS'?'badge-pend':'badge-other';
+    const coseg  = parseFloat(r['Coseguro'])||0;
+    return `<tr>
+      <td>${fecha ? fecha.toLocaleDateString('es-AR') : '—'}</td>
+      <td style="color:var(--muted)">${r['Turno N°']||'—'}</td>
+      <td>${(r['Paciente']||'').slice(0,20)}</td>
+      <td style="color:var(--muted)">${r['Tipo Turno']||'—'}</td>
+      <td><span class="badge ${cobCls}">${r['Tipo Cobertura']||'—'}</span></td>
+      <td>${(r['Aseguradora']||'—').slice(0,18)}</td>
+      <td style="color:var(--muted)">${r['Nº Afiliado']||'—'}</td>
+      <td style="color:var(--cyan)">${(r['Derivante']||'—').slice(0,20)}</td>
+      <td style="color:var(--muted)">${(r['Inst Derivante']||'—').slice(0,18)}</td>
+      <td style="color:var(--muted)">${r['Nº Referencia']||'—'}</td>
+      <td style="color:${coseg>0?'var(--amber)':'var(--muted)'}">${coseg>0?'$'+coseg.toLocaleString('es-AR'):'—'}</td>
+      <td><span class="badge ${estCls}">${r['Estado']||'—'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   TABS
+══════════════════════════════════ */
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ══════════════════════════════════
+   HELPERS — CHARTS
+══════════════════════════════════ */
+function makeChart(canvasId, type, labels, values, colors, extraOpts={}) {
+  if (charts[canvasId]) charts[canvasId].destroy();
+  const ctx = document.getElementById(canvasId)?.getContext('2d');
+  if (!ctx) return;
+  const isSingle = typeof colors === 'string';
+  charts[canvasId] = new Chart(ctx, {
+    type,
+    data:{
+      labels,
+      datasets:[{
+        data: values,
+        backgroundColor: isSingle ? values.map(()=>colors) : colors,
+        borderWidth: 0,
+        borderRadius: type==='bar'?3:0,
+        hoverOffset: type==='doughnut'?6:0,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true,
+      plugins:{
+        legend: type==='doughnut'
+          ? {position:'bottom', labels:{color:'#94A3B8',font:{size:11},padding:10,boxWidth:12}}
+          : {display:false}
+      },
+      scales: type!=='doughnut' ? {
+        x:{ ticks:{color:'#64748B',font:{size:10}}, grid:{color:'rgba(30,58,138,.2)'} },
+        y:{ ticks:{color:'#64748B',font:{size:10}}, grid:{color:'rgba(30,58,138,.2)'} }
+      } : undefined,
+      ...extraOpts
+    }
+  });
+}
+
+/* ══════════════════════════════════
+   HELPERS — RANK
+══════════════════════════════════ */
+function buildRank(containerId, dataObj, maxItems, color) {
+  const container = document.getElementById(containerId);
+  const sorted = Object.entries(dataObj).sort((a,b)=>b[1].length-a[1].length).slice(0,maxItems);
+  if (!sorted.length) { container.innerHTML=emptyState('—','Sin datos'); return; }
+  const maxVal = sorted[0][1].length;
+  container.innerHTML = sorted.map(([label,rows],i)=>`
+    <div class="rank-item">
+      <div class="rank-num">${i+1}</div>
+      <div class="rank-label"><span title="${label}">${label.slice(0,28)}</span></div>
+      <div class="rank-bar-wrap"><div class="rank-bar" style="width:${(rows.length/maxVal*100).toFixed(0)}%;background:${color}60"></div></div>
+      <div class="rank-val" style="color:${color}">${rows.length}</div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════
+   UTILS
+══════════════════════════════════ */
+function parseDate(val) {
+  if (!val) return null;
+  if (val instanceof Date) return isNaN(val)?null:val;
+  const d = new Date(val); return isNaN(d)?null:d;
+}
+function toDateStr(d) { return d ? d.toISOString().slice(0,10) : null; }
+function groupBy(arr, keyFn) {
+  return arr.reduce((acc,item) => {
+    const k = keyFn(item)||'Sin datos';
+    (acc[k]=acc[k]||[]).push(item); return acc;
+  },{});
+}
+/* ══════════════════════════════════
+   MODAL — LÓGICA COMPLETA
+══════════════════════════════════ */
+let modalRows     = [];   // registros completos del modal activo
+let modalFiltered = [];   // después del buscador interno
+let modalTitle    = '';
+let modalTipo     = '';   // tipo de KPI activo (para condicionar export)
+
+const MODAL_COLORS = {
+  instderiv:     'var(--red)',
+  derivantes:    'var(--red)',
+  coseguros:     'var(--red)',
+  aseguradoras:  'var(--purple)',
+  sinreferencia: 'var(--red)'
+};
+
+const MODAL_LABELS = {
+  instderiv:     'Institución Derivante — Probable Error (FUESMEN + Operador)',
+  derivantes:    'Sin Derivantes — Vacío o "A CONFIRMAR"',
+  coseguros:     'Coseguros — Error de Carga (OSEP / Neto $0)',
+  aseguradoras:  'Turnos por Aseguradora',
+  sinreferencia: 'Nº Referencia — Error (ID 1665: vacío o dígitos inválidos)'
+};
+
+function openModal(tipo) {
+  if (!filtered.length) return;
+
+  // Seleccionar registros según el tipo de KPI
+  switch (tipo) {
+    case 'instderiv':    modalRows = filtered.filter(r => esErrorInstDerivante(r)); break;
+    case 'derivantes':   modalRows = filtered.filter(r => { const d=(r['Derivante']||'').trim().toUpperCase(); return !d || d==='A CONFIRMAR'; }); break;
+    case 'coseguros':    modalRows = filtered.filter(r => { const id=String(r['ID Aseguradora']||'').trim(); const cu=(r['Cuenta']||'').trim().toUpperCase(); const pr=(r['Prestación']||r['Prestacion']||'').trim().toUpperCase(); const ne=parseFloat(r['Neto Unitario']||0); return id==='1665'&&cu.includes('OSEP')&&pr==='COSEGURO'&&ne===0; }); break;
+    case 'aseguradoras': modalRows = filtered.filter(r => r['Aseguradora'] && r['Aseguradora'] !== ''); break;
+    case 'sinreferencia':modalRows = filtered.filter(r => esErrorReferencia(r)); break;
+    default:             modalRows = [...filtered];
+  }
+
+  // Solo Estado = REA
+  modalRows = modalRows.filter(r => r['Estado'] === 'REA');
+
+  // Ordenar por fecha descendente
+  modalRows.sort((a, b) => {
+    const da = parseDate(a['Turno Fecha']);
+    const db = parseDate(b['Turno Fecha']);
+    return (db || 0) - (da || 0);
+  });
+
+  modalTipo  = tipo;
+  modalTitle = MODAL_LABELS[tipo] || 'Detalle';
+  const color = MODAL_COLORS[tipo] || 'var(--blue)';
+
+  document.getElementById('modal-title').textContent = modalTitle;
+  document.getElementById('modal-bar').style.background = color;
+  document.getElementById('modal-search').value = '';
+
+  modalFiltered = [...modalRows];
+  renderModalTable(modalFiltered);
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('modal-search').focus(), 400);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+function filterModal(query) {
+  const q = query.toLowerCase().trim();
+  if (!q) {
+    modalFiltered = [...modalRows];
+  } else {
+    modalFiltered = modalRows.filter(r => {
+      const paciente  = (r['Paciente']   || '').toLowerCase();
+      const doc       = String(r['Documento'] || '').toLowerCase();
+      const afiliado  = String(r['Nº Afiliado'] || '').toLowerCase();
+      const derivante = (r['Derivante']  || '').toLowerCase();
+      const aseg      = (r['Aseguradora']|| '').toLowerCase();
+      const ref       = String(r['Nº Referencia'] || '').toLowerCase();
+      const turno     = String(r['Turno N°'] || '').toLowerCase();
+      const loc       = (r['Localidad']  || '').toLowerCase();
+      return paciente.includes(q) || doc.includes(q) || afiliado.includes(q)
+          || derivante.includes(q)|| aseg.includes(q) || ref.includes(q)
+          || turno.includes(q)    || loc.includes(q);
+    });
+  }
+  renderModalTable(modalFiltered);
+}
+
+function renderModalTable(rows) {
+  const MAX = 500;
+  const display = rows.slice(0, MAX);
+
+  document.getElementById('modal-count').textContent =
+    `${rows.length.toLocaleString()} registros` + (rows.length > MAX ? ` (mostrando ${MAX})` : '');
+  document.getElementById('modal-footer-count').textContent =
+    `${rows.length.toLocaleString()} registros` + (rows.length !== modalRows.length ? ` filtrados de ${modalRows.length.toLocaleString()}` : '');
+
+  document.getElementById('modal-tbody').innerHTML = display.map(r => {
+    const fecha   = parseDate(r['Turno Fecha']);
+    const fechaStr = fecha ? fecha.toLocaleDateString('es-AR') : '—';
+    const coseg   = parseFloat(r['Coseguro']) || 0;
+    const estCls  = r['Estado']==='REA' ? 'color:var(--cyan)' :
+                    r['Estado']==='SUS' ? 'color:var(--red)'  : 'color:var(--muted)';
+    return `<tr>
+      <td>${fechaStr}</td>
+      <td style="color:var(--muted)">${r['Turno N°'] || '—'}</td>
+      <td style="font-weight:600;color:var(--text)">${r['Paciente'] || '—'}</td>
+      <td style="color:var(--muted)">${r['Tipo Documento'] || '—'}</td>
+      <td style="font-family:'Rajdhani',sans-serif;font-size:13px">${r['Documento'] || '—'}</td>
+      <td style="color:var(--muted)">${r['Nº Afiliado'] || '—'}</td>
+      <td style="color:var(--muted)">${r['Sexo'] ? r['Sexo'].slice(0,1) : '—'}</td>
+      <td style="color:var(--muted)">${r['Edad'] || '—'}</td>
+      <td>${r['Localidad'] || '—'}</td>
+      <td>${(r['Aseguradora'] || '—').slice(0, 20)}</td>
+      <td style="color:var(--blue)">${r['Tipo Cobertura'] || '—'}</td>
+      <td style="color:var(--muted)">${r['Tipo Turno'] || '—'}</td>
+      <td style="color:var(--cyan)">${(r['Derivante'] || '—').slice(0, 22)}</td>
+      <td style="color:var(--muted)">${(r['Inst Derivante'] || '—').slice(0, 20)}</td>
+      <td style="color:var(--muted)">${(r['Operador'] || '—').slice(0, 15)}</td>
+      <td style="color:var(--muted)">${r['Matrícula'] || '—'}</td>
+      <td style="color:var(--green)">${r['Nº Referencia'] || '—'}</td>
+      <td style="color:var(--muted)" title="${r['Prestación']}">${(r['Prestación'] || '—').slice(0, 28)}…</td>
+      <td style="font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:${coseg>0?'var(--amber)':'var(--muted)'}">
+        ${coseg > 0 ? '$' + coseg.toLocaleString('es-AR') : '—'}
+      </td>
+      <td style="color:var(--muted)">${r['ID Aseguradora'] || '—'}</td>
+      <td style="color:var(--muted)">${(r['Cuenta'] || '—').slice(0,20)}</td>
+      <td style="font-family:'Rajdhani',sans-serif;color:${parseFloat(r['Neto Unitario']||0)===0?'var(--red)':'var(--muted)'}">
+        ${r['Neto Unitario'] != null ? '$'+Number(r['Neto Unitario']).toLocaleString('es-AR') : '—'}
+      </td>
+      <td style="${estCls};font-weight:600">${r['Estado'] || '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   GENERAR LOGO (canvas → base64)
+══════════════════════════════════ */
+function generateLogoPNG() {
+  const c = document.createElement('canvas');
+  c.width = 480; c.height = 100;
+  const ctx = c.getContext('2d');
+  const dpr = 2;
+
+  // Background
+  ctx.fillStyle = '#0F172A';
+  ctx.fillRect(0,0,c.width,c.height);
+
+  const cx = 50, cy = 50, r = 34;
+
+  // Outer glow
+  const glow = ctx.createRadialGradient(cx,cy,r-2,cx,cy,r+12);
+  glow.addColorStop(0,'rgba(59,130,246,.25)');
+  glow.addColorStop(1,'rgba(59,130,246,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(cx-r-14,cy-r-14,(r+14)*2,(r+14)*2);
+
+  // Main ring
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.strokeStyle = '#3B82F6'; ctx.lineWidth = 2.5; ctx.stroke();
+
+  // Inner ring
+  ctx.beginPath(); ctx.arc(cx,cy,r-5,0,Math.PI*2);
+  ctx.strokeStyle = 'rgba(59,130,246,.3)'; ctx.lineWidth = 0.8; ctx.stroke();
+
+  // Dark fill
+  ctx.beginPath(); ctx.arc(cx,cy,r-6,0,Math.PI*2);
+  const innerFill = ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
+  innerFill.addColorStop(0,'#1E3A8A');
+  innerFill.addColorStop(1,'#0F172A');
+  ctx.fillStyle = innerFill; ctx.fill();
+
+  // Accent arc (top-right, cyan)
+  ctx.beginPath(); ctx.arc(cx,cy,r,-1.2,0.3);
+  ctx.strokeStyle = '#22DBAE'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.stroke();
+
+  // Accent arc (bottom-left, blue)
+  ctx.beginPath(); ctx.arc(cx,cy,r,2.0,3.2);
+  ctx.strokeStyle = '#3B82F6'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.stroke();
+
+  // Tech dots on ring
+  const dots = [[-1.2,'#22DBAE',3],[0.3,'#3B82F6',2.5],[-Math.PI/2,'#22DBAE',2.5],[2.0,'#3B82F6',2],[3.2,'#22DBAE',1.8]];
+  dots.forEach(([ang,color,sz]) => {
+    ctx.beginPath();
+    ctx.arc(cx+Math.cos(ang)*(r),cy+Math.sin(ang)*(r),sz,0,Math.PI*2);
+    ctx.fillStyle = color; ctx.fill();
+  });
+
+  // Tech lines radiating from dots
+  [[-1.2,10,'#22DBAE'],[0.3,8,'#3B82F6'],[-Math.PI/2,8,'#22DBAE']].forEach(([ang,len,color]) => {
+    const x1=cx+Math.cos(ang)*r, y1=cy+Math.sin(ang)*r;
+    const x2=cx+Math.cos(ang)*(r+len), y2=cy+Math.sin(ang)*(r+len);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+    ctx.strokeStyle = color; ctx.lineWidth = 0.8; ctx.globalAlpha=0.6; ctx.stroke(); ctx.globalAlpha=1;
+  });
+
+  // Small particle dots
+  [[cx+r+12,cy-8,1,'#22DBAE',0.5],[cx+r+6,cy+14,0.8,'#3B82F6',0.4],[cx-r-8,cy-12,0.8,'#3B82F6',0.4]].forEach(([x,y,sz,col,a]) => {
+    ctx.beginPath(); ctx.arc(x,y,sz,0,Math.PI*2);
+    ctx.fillStyle=col; ctx.globalAlpha=a; ctx.fill(); ctx.globalAlpha=1;
+  });
+
+  // SP text
+  const spGrad = ctx.createLinearGradient(cx-14,cy-12,cx+14,cy+12);
+  spGrad.addColorStop(0,'#B8D4F0');
+  spGrad.addColorStop(1,'#3B82F6');
+  ctx.font = 'bold 32px Rajdhani, Calibri, Arial';
+  ctx.fillStyle = spGrad;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('SP',cx,cy+1);
+
+  // CONTROL text
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = 'bold 28px Rajdhani, Calibri, Arial';
+  ctx.fillStyle = '#B8D4F0';
+  ctx.fillText('CONTROL',100,40);
+
+  // DATA text
+  ctx.font = 'bold 28px Rajdhani, Calibri, Arial';
+  ctx.fillStyle = '#3B82F6';
+  ctx.fillText('DATA',100,68);
+
+  // Subtle line between CONTROL and DATA area
+  ctx.beginPath();
+  ctx.moveTo(100,48); ctx.lineTo(260,48);
+  ctx.strokeStyle = 'rgba(59,130,246,.2)'; ctx.lineWidth = 0.5; ctx.stroke();
+
+  return c.toDataURL('image/png').split(',')[1];
+}
+
+/* ══════════════════════════════════
+   DEDUPLICAR POR TURNO N°
+══════════════════════════════════ */
+function deduplicarPorTurno(rows) {
+  const seen = new Set();
+  return rows.filter(r => {
+    const turno = r['Turno N°'];
+    if (!turno || turno === '') return true; // sin turno → incluir
+    if (seen.has(turno)) return false;
+    seen.add(turno);
+    return true;
+  });
+}
+
+/* ══════════════════════════════════
+   EXPORT EXCEL (ExcelJS — compacto)
+══════════════════════════════════ */
+async function exportExcel() {
+  if (!modalFiltered.length) return;
+
+  // Columnas base completas
+  const allCols   = ['Turno Fecha','Turno N°','Paciente','Tipo Documento','Documento',
+                     'Nº Afiliado','Sexo','Edad','Localidad','Aseguradora','Tipo Cobertura',
+                     'Tipo Turno','Derivante','Inst Derivante','Operador','Matrícula',
+                     'Nº Referencia','Prestación','Coseguro','ID Aseguradora','Cuenta','Neto Unitario','Estado'];
+  const allShortH = ['Fecha','T.N°','Paciente','T.Doc','DNI','Afiliad','S','Ed','Localidad',
+                     'Aseguradora','Cobertura','T.Turno','Derivante','Inst.Deriv','Operador','Matr.',
+                     'N°Ref','Prestación','Coseg$','ID Aseg','Cuenta','Neto$','Est'];
+  const allColW   = [10,6,20,6,10,10,3,4,12,16,12,8,18,16,12,8,8,24,8,8,14,8,5];
+
+  // Columnas a excluir según tipo de modal
+  const excludeMap = {
+    derivantes:    ['Neto Unitario','Coseguro','Localidad','Sexo','Edad'],
+    sinreferencia: ['Neto Unitario','Coseguro','Localidad','Sexo','Edad']
+  };
+  const exclude = new Set(excludeMap[modalTipo] || []);
+
+  // Filtrar columnas
+  const indices = [];
+  allCols.forEach((c,i) => { if (!exclude.has(c)) indices.push(i); });
+  const cols   = indices.map(i => allCols[i]);
+  const shortH = indices.map(i => allShortH[i]);
+  const colW   = indices.map(i => allColW[i]);
+
+  const sede = localStorage.getItem('spcd_sede') || 'General';
+  const fecha = new Date().toLocaleDateString('es-AR');
+  const dataRows = deduplicarPorTurno(modalFiltered);
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'SP Control Data';
+  const ws = wb.addWorksheet('Detalle');
+
+  const NAVY='0F172A', BLUED='1E3A8A', BLUE='3B82F6', WHITE='E2E8F0', RED='F87171', SURF='111827', CYAN='22DBAE';
+
+  // ─── Logo ───
+  const logoB64 = generateLogoPNG();
+  const logoId = wb.addImage({base64:logoB64,extension:'png'});
+  ws.addImage(logoId,{tl:{col:0,row:0},ext:{width:220,height:46}});
+
+  // ─── Fila 1: Logo + Título ───
+  ws.mergeCells(1,4,1,cols.length);
+  const t1 = ws.getCell(1,4);
+  t1.value = 'INFORME ADMINISTRATIVO';
+  t1.font = {name:'Calibri',size:14,bold:true,color:{argb:WHITE}};
+  t1.alignment = {horizontal:'center',vertical:'middle'};
+  for(let i=1;i<=cols.length;i++) ws.getCell(1,i).fill={type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};
+  ws.getRow(1).height = 38;
+
+  // ─── Fila 2: Línea decorativa cyan ───
+  for(let i=1;i<=cols.length;i++) {
+    const dc = ws.getCell(2,i);
+    dc.fill = {type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};
+    dc.border = {bottom:{style:'medium',color:{argb:BLUE}}};
+  }
+  ws.getRow(2).height = 4;
+
+  // ─── Fila 3: Info + reporte ───
+  ws.mergeCells(3,1,3,cols.length);
+  const t2 = ws.getCell('A3');
+  t2.value = `  Sede: ${sede}   |   ${fecha}   |   ${dataRows.length} registros   |   ${modalTitle.toUpperCase()}`;
+  t2.font = {name:'Calibri',size:9,bold:true,color:{argb:RED}};
+  t2.fill = {type:'pattern',pattern:'solid',fgColor:{argb:BLUED}};
+  t2.alignment = {horizontal:'center',vertical:'middle'};
+  ws.getRow(3).height = 20;
+
+  // ─── Fila 4: Espacio ───
+  for(let i=1;i<=cols.length;i++) ws.getCell(4,i).fill={type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};
+  ws.getRow(4).height = 4;
+
+  // ─── Fila 5: Headers ───
+  const hr = ws.getRow(5);
+  shortH.forEach((h,i) => {
+    const cell = hr.getCell(i+1);
+    cell.value = h;
+    cell.font = {name:'Calibri',size:8,bold:true,color:{argb:WHITE}};
+    cell.fill = {type:'pattern',pattern:'solid',fgColor:{argb:BLUE}};
+    cell.alignment = {horizontal:'center',vertical:'middle',wrapText:true};
+    cell.border = {
+      bottom:{style:'thin',color:{argb:CYAN}},
+      top:{style:'thin',color:{argb:BLUE}}
+    };
+  });
+  hr.height = 18;
+  colW.forEach((w,i) => { ws.getColumn(i+1).width = w; });
+
+  // ─── Datos ───
+  const thinB = {style:'hair',color:{argb:'334155'}};
+  const borderStyle = {bottom:thinB,left:{style:'hair',color:{argb:'1E293B'}},right:{style:'hair',color:{argb:'1E293B'}}};
+  dataRows.forEach((r,idx) => {
+    const row = ws.getRow(6+idx);
+    const bg = idx%2===0 ? SURF : '1A2332';
+    cols.forEach((c,i) => {
+      const cell = row.getCell(i+1);
+      cell.value = (c==='Coseguro'||c==='Neto Unitario') ? (parseFloat(r[c])||0) : (r[c]??'');
+      const isErr = (c==='Derivante'&&(!r[c]||r[c].trim().toUpperCase()==='A CONFIRMAR'))
+                 || (c==='Neto Unitario'&&parseFloat(r[c]||0)===0)
+                 || (c==='Nº Referencia'&&esErrorReferencia(r))
+                 || (c==='Inst Derivante'&&modalTipo==='instderiv'&&esErrorInstDerivante(r))
+                 || (c==='Operador'&&modalTipo==='instderiv'&&esErrorInstDerivante(r));
+      cell.font = {name:'Calibri',size:8,color:{argb:isErr?RED:c==='Estado'&&r[c]==='SUS'?RED:WHITE}};
+      cell.fill = {type:'pattern',pattern:'solid',fgColor:{argb:bg}};
+      cell.border = borderStyle;
+      cell.alignment = {vertical:'middle',shrinkToFit:true};
+      if (c==='Coseguro'||c==='Neto Unitario') cell.numFmt = '$#,##0';
+    });
+    row.height = 14;
+  });
+
+  // ─── Fila final: cierre ───
+  const lastRow = ws.getRow(6+dataRows.length);
+  for(let i=1;i<=cols.length;i++) {
+    const fc = lastRow.getCell(i);
+    fc.fill = {type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};
+    fc.border = {top:{style:'thin',color:{argb:BLUE}}};
+  }
+  ws.mergeCells(6+dataRows.length,1,6+dataRows.length,cols.length);
+  lastRow.getCell(1).value = `SP Control Data — ${new Date().toLocaleString('es-AR')}`;
+  lastRow.getCell(1).font = {name:'Calibri',size:7,italic:true,color:{argb:'64748B'}};
+  lastRow.getCell(1).alignment = {horizontal:'right',vertical:'middle'};
+  lastRow.height = 16;
+
+  // ─── Descargar ───
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `SPCD_Admin_${modalTitle.replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.xlsx`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function emptyState(icon, text) {
+  return `<div class="empty-state"><div class="e-icon">${icon}</div><div class="e-text">${text}</div></div>`;
+}
+</script>
+</body>
+</html>

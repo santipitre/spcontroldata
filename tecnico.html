@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <title>SP Control Data · Técnico</title>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="theme-color" content="#0F172A"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:   #0F172A;
+      --blue-d: #1E3A8A;
+      --blue:   #3B82F6;
+      --cyan:   #22DBAE;
+      --green:  #55e78B;
+      --red:    #F87171;
+      --amber:  #FBBF24;
+      --glass:  rgba(30,58,138,.22);
+      --glass2: rgba(15,23,42,.6);
+      --border: rgba(59,130,246,.2);
+      --border-c:rgba(34,219,174,.25);
+      --text:   #E2E8F0;
+      --muted:  #94A3B8;
+      --surface:#111827;
+    }
+    html, body {
+      min-height: 100%; background: var(--navy);
+      color: var(--text); font-family: 'Inter', sans-serif;
+      font-size: 14px; line-height: 1.5;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15,23,42,.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex; align-items: center; gap: 16px; height: 56px;
+    }
+    .topbar-logo {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 20px; font-weight: 700; color: var(--cyan);
+      letter-spacing: 2px; white-space: nowrap;
+    }
+    .topbar-sep { width: 1px; height: 24px; background: var(--border); }
+    .topbar-crumbs {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--muted); letter-spacing: 1px;
+    }
+    .topbar-crumbs .crumb-active {
+      color: var(--blue); font-weight: 600;
+    }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .sede-chip {
+      padding: 4px 12px; border-radius: 4px;
+      background: rgba(59,130,246,.1);
+      border: 1px solid rgba(59,130,246,.3);
+      font-size: 11px; letter-spacing: 2px;
+      color: var(--blue); text-transform: uppercase;
+    }
+    .btn-back-top {
+      padding: 6px 14px; border-radius: 6px;
+      background: transparent; border: 1px solid var(--border);
+      color: var(--muted); font-size: 11px; letter-spacing: 1px;
+      cursor: pointer; transition: all .2s; text-transform: uppercase;
+      text-decoration: none; display: flex; align-items: center; gap: 6px;
+    }
+    .btn-back-top:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* ── LAYOUT ── */
+    .main { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+
+    /* ── UPLOAD ZONE ── */
+    #upload-zone {
+      margin-bottom: 28px;
+      border: 1.5px dashed var(--border-c);
+      border-radius: 12px;
+      padding: 36px;
+      text-align: center;
+      transition: all .3s;
+      background: rgba(34,219,174,.03);
+    }
+    #upload-zone.has-data {
+      border-color: rgba(34,219,174,.4); background: rgba(34,219,174,.06);
+    }
+    .upload-icon { font-size: 32px; margin-bottom: 10px; }
+    .upload-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px; letter-spacing: 2px; color: var(--cyan);
+    }
+    .upload-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .upload-label {
+      display: inline-block; margin-top: 16px;
+      padding: 10px 28px; border-radius: 6px;
+      background: rgba(34,219,174,.1); border: 1px solid var(--border-c);
+      color: var(--cyan); font-size: 12px; letter-spacing: 2px;
+      text-transform: uppercase; cursor: pointer; transition: all .2s;
+    }
+    .upload-label:hover { background: rgba(34,219,174,.2); }
+    #file-input { display: none; }
+    #data-status {
+      margin-top: 10px; font-size: 12px;
+      color: var(--muted); letter-spacing: 1px;
+    }
+
+    /* ── FILTERS ── */
+    .filters-bar {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 24px; align-items: flex-end;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; }
+    .filter-label {
+      font-size: 10px; letter-spacing: 2px;
+      color: var(--muted); text-transform: uppercase;
+    }
+    .filter-input, .filter-select {
+      padding: 8px 12px; border-radius: 6px;
+      background: var(--glass); border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; font-family: 'Inter', sans-serif;
+      outline: none; transition: border-color .2s;
+    }
+    .filter-input:focus, .filter-select:focus { border-color: var(--cyan); }
+    .filter-select option { background: var(--navy); color: var(--text); }
+    .btn-apply {
+      padding: 8px 20px; border-radius: 6px;
+      background: linear-gradient(135deg, var(--blue-d), var(--blue));
+      border: none; color: #fff; font-size: 12px;
+      letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; font-family: 'Inter', sans-serif;
+      transition: opacity .2s; align-self: flex-end;
+    }
+    .btn-apply:hover { opacity: .85; }
+    .btn-reset {
+      padding: 8px 16px; border-radius: 6px;
+      background: transparent; border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; letter-spacing: 1px;
+      cursor: pointer; font-family: 'Inter', sans-serif;
+      transition: all .2s; align-self: flex-end;
+      text-transform: uppercase;
+    }
+    .btn-reset:hover { border-color: var(--red); color: var(--red); }
+
+    /* ── KPI CARDS ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px;
+      position: relative; overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+      cursor: pointer;
+    }
+    .kpi-card:hover { transform: translateY(-2px); }
+    .kpi-card::after {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+    }
+    .kpi-card.cyan::after  { background: linear-gradient(90deg, var(--cyan), transparent); }
+    .kpi-card.blue::after  { background: linear-gradient(90deg, var(--blue), transparent); }
+    .kpi-card.green::after { background: linear-gradient(90deg, var(--green), transparent); }
+    .kpi-card.amber::after { background: linear-gradient(90deg, var(--amber), transparent); }
+    .kpi-card.red::after   { background: linear-gradient(90deg, var(--red), transparent); }
+
+    .kpi-label {
+      font-size: 10px; letter-spacing: 2px;
+      color: var(--muted); text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .kpi-val {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 38px; font-weight: 700; line-height: 1;
+    }
+    .kpi-card.cyan  .kpi-val  { color: var(--cyan); }
+    .kpi-card.blue  .kpi-val  { color: var(--blue); }
+    .kpi-card.green .kpi-val  { color: var(--green); }
+    .kpi-card.amber .kpi-val  { color: var(--amber); }
+    .kpi-card.red   .kpi-val  { color: var(--red); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .kpi-icon {
+      position: absolute; right: 16px; top: 16px;
+      font-size: 28px; opacity: .15;
+    }
+    .kpi-hint {
+      font-size: 10px; color: var(--muted); opacity: .6; margin-top: 4px;
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+
+    /* ── CHARTS ROW ── */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px; margin-bottom: 24px;
+    }
+    @media (max-width: 768px) {
+      .charts-row { grid-template-columns: 1fr; }
+    }
+    .chart-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px;
+    }
+    .chart-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px; letter-spacing: 2px;
+      color: var(--cyan); text-transform: uppercase;
+      margin-bottom: 16px; display: flex;
+      align-items: center; gap: 8px;
+    }
+    .chart-title::before {
+      content: ''; width: 3px; height: 14px;
+      background: var(--cyan); border-radius: 2px;
+    }
+    canvas { max-height: 220px; }
+
+    /* ── SECOND ROW CHARTS ── */
+    .charts-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px; margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .charts-row-3 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .charts-row-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ── TABLE ── */
+    .table-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden;
+    }
+    .table-header {
+      padding: 16px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .table-header-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px; letter-spacing: 2px;
+      color: var(--cyan); text-transform: uppercase;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .table-header-title::before {
+      content: ''; width: 3px; height: 14px;
+      background: var(--cyan); border-radius: 2px;
+    }
+    .table-count {
+      font-size: 11px; color: var(--muted); letter-spacing: 1px;
+    }
+    .table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { position: sticky; top: 0; background: var(--surface); z-index: 2; }
+    th {
+      padding: 10px 14px; text-align: left;
+      font-size: 10px; letter-spacing: 2px;
+      color: var(--muted); text-transform: uppercase;
+      font-weight: 600; white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 10px 14px; font-size: 12px;
+      border-bottom: 1px solid rgba(30,58,138,.2);
+      white-space: nowrap; color: var(--text);
+    }
+    tr:hover td { background: rgba(34,219,174,.04); }
+    .badge {
+      display: inline-block; padding: 2px 8px;
+      border-radius: 3px; font-size: 10px;
+      letter-spacing: 1px; font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-rea  { background: rgba(34,219,174,.15); color: var(--cyan); }
+    .badge-sus  { background: rgba(248,113,113,.15); color: var(--red); }
+    .badge-pend { background: rgba(251,191,36,.15);  color: var(--amber); }
+    .badge-other{ background: rgba(148,163,184,.1);  color: var(--muted); }
+
+    /* ── TOP LIST ── */
+    .rank-list { display: flex; flex-direction: column; gap: 8px; }
+    .rank-item {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .rank-num {
+      width: 20px; font-family: 'Rajdhani', sans-serif;
+      font-size: 14px; font-weight: 700; color: var(--muted);
+      flex-shrink: 0; text-align: right;
+    }
+    .rank-label { flex: 1; font-size: 12px; color: var(--text); min-width: 0; }
+    .rank-label span {
+      display: block; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap;
+    }
+    .rank-bar-wrap {
+      flex: 1; height: 6px; background: rgba(30,58,138,.4);
+      border-radius: 3px; overflow: hidden; min-width: 60px;
+    }
+    .rank-bar { height: 100%; border-radius: 3px; transition: width .6s ease; }
+    .rank-val {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px; font-weight: 700; color: var(--cyan);
+      flex-shrink: 0; width: 42px; text-align: right;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center; padding: 60px 20px; color: var(--muted);
+    }
+    .empty-state .e-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-state .e-text { font-size: 13px; letter-spacing: 1px; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ── ANIMATIONS ── */
+    .fade-in { animation: fadeIn .4s ease both; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay { position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.6); display:flex; justify-content:flex-end; opacity:0; pointer-events:none; transition:opacity .3s; }
+    .modal-overlay.open { opacity:1; pointer-events:all; }
+    .modal-drawer { width:80%; max-width:1100px; height:100%; background:var(--navy); border-left:1px solid var(--border); display:flex; flex-direction:column; transform:translateX(100%); transition:transform .35s ease; }
+    .modal-overlay.open .modal-drawer { transform:translateX(0); }
+    .modal-head { display:flex; align-items:center; gap:16px; padding:20px 24px; border-bottom:1px solid var(--border); position:relative; }
+    .modal-bar { position:absolute; top:0; left:0; right:0; height:3px; }
+    .modal-head-title { font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:700; letter-spacing:2px; color:var(--text); }
+    .modal-head-count { font-size:11px; color:var(--muted); letter-spacing:1px; margin-top:2px; }
+    .modal-close { background:transparent; border:1px solid var(--border); color:var(--muted); width:32px; height:32px; border-radius:6px; cursor:pointer; font-size:14px; transition:all .2s; }
+    .modal-close:hover { border-color:var(--red); color:var(--red); }
+    .modal-toolbar { display:flex; gap:10px; padding:12px 24px; border-bottom:1px solid var(--border); }
+    .modal-search { flex:1; padding:8px 14px; border-radius:6px; background:var(--glass); border:1px solid var(--border); color:var(--text); font-size:12px; font-family:'Inter',sans-serif; outline:none; }
+    .modal-search:focus { border-color:var(--cyan); }
+    .btn-export { padding:8px 16px; border-radius:6px; background:rgba(34,219,174,.1); border:1px solid rgba(34,219,174,.3); color:var(--cyan); font-size:11px; letter-spacing:1px; cursor:pointer; white-space:nowrap; font-family:'Inter',sans-serif; transition:all .2s; }
+    .btn-export:hover { background:rgba(34,219,174,.2); }
+    .modal-body { flex:1; overflow:auto; padding:0; }
+    .modal-table { width:100%; border-collapse:collapse; font-size:11px; }
+    .modal-table th { position:sticky; top:0; background:rgba(15,23,42,.95); padding:10px 12px; text-align:left; font-size:10px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; border-bottom:1px solid var(--border); }
+    .modal-table td { padding:8px 12px; border-bottom:1px solid rgba(34,219,174,.06); color:var(--text); white-space:nowrap; }
+    .modal-table tr:hover td { background:rgba(59,130,246,.06); }
+    .modal-footer { display:flex; justify-content:space-between; padding:10px 24px; font-size:11px; color:var(--muted); border-top:1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <a href="index.html" class="topbar-logo" style="text-decoration:none">SP·CD</a>
+  <div class="topbar-sep"></div>
+  <div class="topbar-crumbs">
+    <span>Inicio</span><span>›</span>
+    <span id="bc-sede">Sede</span><span>›</span>
+    <span class="crumb-active">TÉCNICO</span>
+  </div>
+  <div class="topbar-right">
+    <div class="sede-chip" id="top-sede">—</div>
+    <a href="index.html?screen=roles" class="btn-back-top">← Volver</a>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ESTADO DATOS -->
+  <div id="upload-zone">
+    <svg viewBox="0 0 200 230" width="120" height="138" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:8px">
+      <rect x="10" y="10" width="180" height="160" rx="24" fill="#0a1628" stroke="#1e3a8a" stroke-width="2"/>
+      <rect x="40" y="35" width="120" height="80" rx="6" fill="none" stroke="#3B82F6" stroke-width="3.5"/>
+      <rect x="90" y="115" width="20" height="14" rx="2" fill="#3B82F6"/>
+      <rect x="75" y="127" width="50" height="5" rx="2" fill="#3B82F6"/>
+      <path d="M82 58 Q100 52 118 58" fill="none" stroke="#22DBAE" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M84 65 Q100 60 116 65" fill="none" stroke="#22DBAE" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M86 72 Q100 67 114 72" fill="none" stroke="#22DBAE" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M88 79 Q100 74 112 79" fill="none" stroke="#22DBAE" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M90 86 Q100 82 110 86" fill="none" stroke="#22DBAE" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="100" y1="52" x2="100" y2="56" stroke="#22DBAE" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="97" y="88" width="6" height="5" rx="1" fill="#22DBAE"/>
+      <rect x="97" y="95" width="6" height="5" rx="1" fill="#22DBAE"/>
+      <rect x="97" y="102" width="6" height="5" rx="1" fill="#22DBAE"/>
+      <text x="100" y="200" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="15" font-weight="700" fill="#22DBAE" letter-spacing="2">MÓDULO</text>
+      <text x="100" y="222" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="15" font-weight="700" fill="#22DBAE" letter-spacing="2">TÉCNICO</text>
+    </svg>
+    <div class="upload-sub" id="upload-sub-text">Cargando datos...</div>
+    <div id="data-status"></div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters-bar" id="filters-bar" style="display:none">
+    <div class="filter-group">
+      <span class="filter-label">Fecha desde</span>
+      <input type="date" id="f-desde" class="filter-input"/>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Fecha hasta</span>
+      <input type="date" id="f-hasta" class="filter-input"/>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Equipo</span>
+      <select id="f-equipo" class="filter-select">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Estado</span>
+      <select id="f-estado" class="filter-select">
+        <option value="">Todos</option>
+        <option value="REA">Realizado (REA)</option>
+        <option value="SUS">Suspendido (SUS)</option>
+        <option value="PEN">Pendiente</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Técnico</span>
+      <select id="f-tecnico" class="filter-select">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <button class="btn-apply" onclick="applyFilters()">Aplicar</button>
+    <button class="btn-reset" onclick="resetFilters()">Limpiar</button>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid fade-in" id="kpi-grid">
+    <div class="kpi-card cyan" onclick="openModal('total')">
+      <div class="kpi-icon">🔬</div>
+      <div class="kpi-label">Estudios Realizados</div>
+      <div class="kpi-val" id="kpi-total">—</div>
+      <div class="kpi-sub" id="kpi-total-sub">Cargá un Excel para ver</div>
+      <div class="kpi-hint">ver detalle →</div>
+    </div>
+    <div class="kpi-card blue" onclick="openModal('tiempo')">
+      <div class="kpi-icon">⏱</div>
+      <div class="kpi-label">Tiempo Promedio / Estudio</div>
+      <div class="kpi-val" id="kpi-tiempo">—</div>
+      <div class="kpi-sub" id="kpi-tiempo-sub">min promedio</div>
+      <div class="kpi-hint">ver detalle →</div>
+    </div>
+    <div class="kpi-card green" onclick="openModal('diario')">
+      <div class="kpi-icon">📅</div>
+      <div class="kpi-label">Promedio Diario</div>
+      <div class="kpi-val" id="kpi-diario">—</div>
+      <div class="kpi-sub" id="kpi-diario-sub">estudios / día hábil</div>
+      <div class="kpi-hint">ver detalle →</div>
+    </div>
+    <div class="kpi-card amber" onclick="openModal('equipos')">
+      <div class="kpi-icon">⚙️</div>
+      <div class="kpi-label">Equipos Activos</div>
+      <div class="kpi-val" id="kpi-equipos">—</div>
+      <div class="kpi-sub" id="kpi-equipos-sub">en el período</div>
+      <div class="kpi-hint">ver detalle →</div>
+    </div>
+    <div class="kpi-card red" onclick="openModal('sininforme')">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-label">Sin Informe</div>
+      <div class="kpi-val" id="kpi-sininforme">—</div>
+      <div class="kpi-sub" id="kpi-sininforme-sub">estudios sin informe</div>
+      <div class="kpi-hint">ver detalle →</div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 1 -->
+  <div class="charts-row fade-in">
+    <div class="chart-card">
+      <div class="chart-title">Estudios por Día</div>
+      <canvas id="chart-dias"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Estado de Turnos</div>
+      <canvas id="chart-estados"></canvas>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 2 -->
+  <div class="charts-row-3 fade-in">
+    <div class="chart-card">
+      <div class="chart-title">Top Prestaciones</div>
+      <div class="rank-list" id="rank-prestaciones">
+        <div class="empty-state"><div class="e-icon">📋</div><div class="e-text">Sin datos</div></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Estudios por Equipo</div>
+      <div class="rank-list" id="rank-equipos">
+        <div class="empty-state"><div class="e-icon">⚙️</div><div class="e-text">Sin datos</div></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Tiempo Prom. por Equipo</div>
+      <div class="rank-list" id="rank-tiempos">
+        <div class="empty-state"><div class="e-icon">⏱</div><div class="e-text">Sin datos</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLA DETALLE -->
+  <div class="table-card fade-in">
+    <div class="table-header">
+      <div class="table-header-title">Detalle de Estudios</div>
+      <div class="table-count" id="table-count">— registros</div>
+    </div>
+    <div class="table-wrap">
+      <table id="main-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Turno N°</th>
+            <th>Paciente</th>
+            <th>Prestación</th>
+            <th>Equipo</th>
+            <th>Técnico IN</th>
+            <th>F/ Ingreso</th>
+            <th>F/ Egreso</th>
+            <th>Duración</th>
+            <th>Estado</th>
+            <th>Informe</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr><td colspan="11">
+            <div class="empty-state">
+              <div class="e-icon">📁</div>
+              <div class="e-text">Cargá un Excel para ver el detalle</div>
+            </div>
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- MODAL DRAWER -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-drawer" id="modal-drawer">
+    <div class="modal-head">
+      <div class="modal-bar" id="modal-bar"></div>
+      <div style="flex:1">
+        <div class="modal-head-title" id="modal-title">Detalle</div>
+        <div class="modal-head-count" id="modal-count"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-toolbar">
+      <input class="modal-search" id="modal-search" type="text" placeholder="🔍  Buscar..." oninput="filterModal(this.value)"/>
+      <button class="btn-export" onclick="exportExcel()">⬇ Exportar Excel</button>
+    </div>
+    <div class="modal-body">
+      <table class="modal-table">
+        <thead><tr>
+          <th>Fecha</th><th>Turno N°</th><th>Paciente</th><th>Documento</th>
+          <th>Prestación</th><th>Equipo</th><th>Estado</th><th>Duración</th>
+        </tr></thead>
+        <tbody id="modal-tbody"></tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <span id="modal-footer-count"></span>
+      <span>Presioná <kbd style="background:var(--glass);padding:1px 6px;border-radius:3px;border:1px solid var(--border)">Esc</kbd> para cerrar</span>
+    </div>
+  </div>
+</div>
+
+<!-- SheetJS + Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+
+<script>
+/* ════════════════════════════════════════
+   STORAGE (IndexedDB)
+════════════════════════════════════════ */
+const SPCD_DB = 'spcd_storage';
+const SPCD_STORE = 'data';
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(SPCD_DB, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(SPCD_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbLoad(key) {
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(SPCD_STORE, 'readonly');
+    const req = tx.objectStore(SPCD_STORE).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }));
+}
+
+/* ════════════════════════════════════════
+   ESTADO GLOBAL
+════════════════════════════════════════ */
+let rawData    = [];   // todos los registros cargados
+let filtered   = [];   // después de filtros
+let chartDias, chartEstados;
+
+/* ════════════════════════════════════════
+   INIT: recuperar de localStorage o esperar upload
+════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  const sede = localStorage.getItem('spcd_sede') || '';
+  document.getElementById('bc-sede').textContent  = sede || 'Sede';
+  document.getElementById('top-sede').textContent = sede || '—';
+
+  dbLoad('spcd_data_full').then(data => {
+    if (data && data.length > 0) {
+      rawData = data;
+      onDataLoaded(rawData);
+    } else {
+      document.getElementById('upload-sub-text').textContent = '⚠️ No hay datos cargados. Volvé a Inicio y cargá el archivo Excel.';
+    }
+  }).catch(e => {
+    document.getElementById('upload-sub-text').textContent = '⚠️ Error al leer datos. Volvé a cargar el Excel desde Inicio.';
+  });
+});
+
+/* ════════════════════════════════════════
+   PIPELINE PRINCIPAL
+════════════════════════════════════════ */
+function onDataLoaded(data) {
+  const zone = document.getElementById('upload-zone');
+  zone.classList.add('has-data');
+  const uploadDate = localStorage.getItem('spcd_upload_date') || '';
+  document.getElementById('upload-sub-text').textContent =
+    `✅  ${data.length.toLocaleString()} registros cargados`;
+  document.getElementById('data-status').textContent = uploadDate ? `Última actualización: ${uploadDate}` : '';
+
+  populateFilters(data);
+  document.getElementById('filters-bar').style.display = 'flex';
+
+  filtered = [...data];
+  render(filtered);
+}
+
+/* ════════════════════════════════════════
+   POBLAR FILTROS
+════════════════════════════════════════ */
+function populateFilters(data) {
+  // Fechas
+  const fechas = data
+    .map(r => parseDate(r['Turno Fecha']))
+    .filter(Boolean)
+    .map(d => d.toISOString().slice(0, 10))
+    .sort();
+  if (fechas.length) {
+    document.getElementById('f-desde').value = fechas[0];
+    document.getElementById('f-hasta').value = fechas[fechas.length - 1];
+  }
+
+  // Equipos
+  const equipos = [...new Set(data.map(r => r['Equipo']).filter(Boolean))].sort();
+  const selEq = document.getElementById('f-equipo');
+  selEq.innerHTML = '<option value="">Todos</option>';
+  equipos.forEach(eq => {
+    const o = document.createElement('option');
+    o.value = eq; o.textContent = eq;
+    selEq.appendChild(o);
+  });
+
+  // Técnicos
+  const tecnicos = [...new Set(data.map(r => r['Tecnico IN']).filter(Boolean))].sort();
+  const selTec = document.getElementById('f-tecnico');
+  selTec.innerHTML = '<option value="">Todos</option>';
+  tecnicos.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t; o.textContent = t;
+    selTec.appendChild(o);
+  });
+}
+
+/* ════════════════════════════════════════
+   FILTROS
+════════════════════════════════════════ */
+function applyFilters() {
+  const desde   = document.getElementById('f-desde').value;
+  const hasta   = document.getElementById('f-hasta').value;
+  const equipo  = document.getElementById('f-equipo').value;
+  const estado  = document.getElementById('f-estado').value;
+  const tecnico = document.getElementById('f-tecnico').value;
+
+  filtered = rawData.filter(r => {
+    const fd = parseDate(r['Turno Fecha']);
+    if (!fd) return false;
+    const ds = fd.toISOString().slice(0, 10);
+    if (desde && ds < desde) return false;
+    if (hasta && ds > hasta) return false;
+    if (equipo  && r['Equipo']      !== equipo)  return false;
+    if (estado  && r['Estado']      !== estado)  return false;
+    if (tecnico && r['Tecnico IN']  !== tecnico) return false;
+    return true;
+  });
+  render(filtered);
+}
+
+function resetFilters() {
+  populateFilters(rawData);
+  document.getElementById('f-estado').value  = '';
+  document.getElementById('f-equipo').value  = '';
+  document.getElementById('f-tecnico').value = '';
+  filtered = [...rawData];
+  render(filtered);
+}
+
+/* ════════════════════════════════════════
+   RENDER COMPLETO
+════════════════════════════════════════ */
+function render(data) {
+  calcKPIs(data);
+  renderChartDias(data);
+  renderChartEstados(data);
+  renderRankPrestaciones(data);
+  renderRankEquipos(data);
+  renderRankTiempos(data);
+  renderTable(data);
+}
+
+/* ════════════════════════════════════════
+   KPIs
+════════════════════════════════════════ */
+function calcKPIs(data) {
+  const realizados = data.filter(r => r['Estado'] === 'REA');
+
+  // Total
+  document.getElementById('kpi-total').textContent = realizados.length.toLocaleString();
+  document.getElementById('kpi-total-sub').textContent =
+    `de ${data.length.toLocaleString()} turnos totales`;
+
+  // Tiempo promedio (F/IN → F/OUT)
+  const tiempos = realizados
+    .map(r => {
+      const tin  = parseDate(r['F/ IN']);
+      const tout = parseDate(r['F/ OUT']);
+      if (!tin || !tout) return null;
+      const diff = (tout - tin) / 60000; // minutos
+      return (diff > 0 && diff < 180) ? diff : null;
+    })
+    .filter(t => t !== null);
+
+  const avgTiempo = tiempos.length
+    ? (tiempos.reduce((a, b) => a + b, 0) / tiempos.length).toFixed(1)
+    : '—';
+  document.getElementById('kpi-tiempo').textContent = avgTiempo;
+  document.getElementById('kpi-tiempo-sub').textContent =
+    `sobre ${tiempos.length.toLocaleString()} estudios con tiempo registrado`;
+
+  // Promedio diario
+  const byDay = groupBy(realizados, r => toDateStr(parseDate(r['Turno Fecha'])));
+  const dias  = Object.keys(byDay).length;
+  const promDiario = dias ? (realizados.length / dias).toFixed(1) : '—';
+  document.getElementById('kpi-diario').textContent = promDiario;
+  document.getElementById('kpi-diario-sub').textContent = `en ${dias} días con actividad`;
+
+  // Equipos activos
+  const equiposActivos = new Set(realizados.map(r => r['Equipo']).filter(Boolean));
+  document.getElementById('kpi-equipos').textContent = equiposActivos.size;
+  document.getElementById('kpi-equipos-sub').textContent =
+    [...equiposActivos].slice(0, 2).join(', ') || 'en el período';
+
+  // Sin informe
+  const sinInforme = realizados.filter(r => !r['Informe'] || r['Informe'] === '').length;
+  document.getElementById('kpi-sininforme').textContent = sinInforme.toLocaleString();
+  document.getElementById('kpi-sininforme-sub').textContent =
+    `${((sinInforme/realizados.length)*100).toFixed(1)}% sin informe cargado`;
+}
+
+/* ════════════════════════════════════════
+   CHART: ESTUDIOS POR DÍA
+════════════════════════════════════════ */
+function renderChartDias(data) {
+  const realizados = data.filter(r => r['Estado'] === 'REA');
+  const byDay = groupBy(realizados, r => toDateStr(parseDate(r['Turno Fecha'])));
+  const labels = Object.keys(byDay).sort().slice(-30); // últimos 30 días
+  const values = labels.map(d => byDay[d].length);
+
+  if (chartDias) chartDias.destroy();
+  const ctx = document.getElementById('chart-dias').getContext('2d');
+  chartDias = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels.map(l => l ? l.slice(5) : ''),
+      datasets: [{
+        label: 'Estudios realizados',
+        data: values,
+        backgroundColor: 'rgba(34,219,174,.6)',
+        borderColor: 'rgba(34,219,174,1)',
+        borderWidth: 1,
+        borderRadius: 3,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: {
+          title: t => 'Fecha: ' + labels[t[0].dataIndex],
+          label: t => `${t.raw} estudios`
+        }}
+      },
+      scales: {
+        x: { ticks: { color: '#64748B', font: { size: 10 } }, grid: { color: 'rgba(30,58,138,.2)' } },
+        y: { ticks: { color: '#64748B', font: { size: 10 } }, grid: { color: 'rgba(30,58,138,.2)' } }
+      }
+    }
+  });
+}
+
+/* ════════════════════════════════════════
+   CHART: ESTADOS
+════════════════════════════════════════ */
+function renderChartEstados(data) {
+  const byEstado = groupBy(data, r => r['Estado'] || 'S/D');
+  const labels = Object.keys(byEstado);
+  const values = labels.map(k => byEstado[k].length);
+  const colors = labels.map(l =>
+    l === 'REA' ? 'rgba(34,219,174,.7)' :
+    l === 'SUS' ? 'rgba(248,113,113,.7)' :
+    l === 'PEN' ? 'rgba(251,191,36,.7)' :
+                  'rgba(148,163,184,.5)'
+  );
+
+  if (chartEstados) chartEstados.destroy();
+  const ctx = document.getElementById('chart-estados').getContext('2d');
+  chartEstados = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      cutout: '65%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#94A3B8', font: { size: 11 }, padding: 12, boxWidth: 12 }
+        }
+      }
+    }
+  });
+}
+
+/* ════════════════════════════════════════
+   RANK LISTS
+════════════════════════════════════════ */
+function renderRankPrestaciones(data) {
+  const realizados = data.filter(r => r['Estado'] === 'REA');
+  const byPrest = groupBy(realizados, r => r['Prestación'] || 'Sin datos');
+  const counts = {};
+  Object.entries(byPrest).forEach(([k, v]) => counts[k] = v.length);
+  renderRankList('rank-prestaciones', counts, 7, '#22DBAE');
+}
+
+function renderRankEquipos(data) {
+  const realizados = data.filter(r => r['Estado'] === 'REA');
+  const byEq = groupBy(realizados, r => r['Equipo'] || 'Sin datos');
+  const counts = {};
+  Object.entries(byEq).forEach(([k, v]) => counts[k] = v.length);
+  renderRankList('rank-equipos', counts, 7, '#3B82F6');
+}
+
+function renderRankTiempos(data) {
+  const realizados = data.filter(r => r['Estado'] === 'REA');
+  const byEq = groupBy(realizados, r => r['Equipo'] || 'Sin datos');
+  const tiemposPorEquipo = {};
+  Object.entries(byEq).forEach(([eq, rows]) => {
+    const ts = rows.map(r => {
+      const tin  = parseDate(r['F/ IN']);
+      const tout = parseDate(r['F/ OUT']);
+      if (!tin || !tout) return null;
+      const d = (tout - tin) / 60000;
+      return (d > 0 && d < 180) ? d : null;
+    }).filter(t => t !== null);
+    if (ts.length) tiemposPorEquipo[eq] = ts.reduce((a,b) => a+b,0) / ts.length;
+  });
+  renderRankList('rank-tiempos', tiemposPorEquipo, 7, '#55e78B', ' min', false);
+}
+
+function renderRankList(containerId, dataObj, maxItems, color, suffix = '', intVal = true) {
+  const container = document.getElementById(containerId);
+  const sorted = Object.entries(dataObj)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, maxItems);
+  if (!sorted.length) {
+    container.innerHTML = '<div class="empty-state"><div class="e-icon">📋</div><div class="e-text">Sin datos</div></div>';
+    return;
+  }
+  const maxVal = sorted[0][1];
+  container.innerHTML = sorted.map(([label, val], i) => {
+    const pct = (val / maxVal * 100).toFixed(0);
+    const display = intVal
+      ? Number(val).toLocaleString()
+      : Number(val).toFixed(1) + suffix;
+    return `
+      <div class="rank-item">
+        <div class="rank-num">${i+1}</div>
+        <div class="rank-label"><span title="${label}">${label}</span></div>
+        <div class="rank-bar-wrap">
+          <div class="rank-bar" style="width:${pct}%;background:${color}60"></div>
+        </div>
+        <div class="rank-val" style="color:${color}">${display}</div>
+      </div>`;
+  }).join('');
+}
+
+/* ════════════════════════════════════════
+   TABLA
+════════════════════════════════════════ */
+function renderTable(data) {
+  const MAX = 300;
+  const rows = data.slice(0, MAX);
+  document.getElementById('table-count').textContent =
+    `${data.length.toLocaleString()} registros${data.length > MAX ? ` (mostrando ${MAX})` : ''}`;
+
+  const tbody = document.getElementById('table-body');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="11">
+      <div class="empty-state"><div class="e-icon">🔍</div>
+      <div class="e-text">Sin resultados para los filtros aplicados</div></div>
+    </td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => {
+    const tin   = parseDate(r['F/ IN']);
+    const tout  = parseDate(r['F/ OUT']);
+    const dur   = tin && tout ? ((tout - tin) / 60000) : null;
+    const durStr= (dur && dur > 0 && dur < 180)
+      ? `${dur.toFixed(0)} min`
+      : '<span style="color:var(--muted)">—</span>';
+    const estado = r['Estado'] || '';
+    const badgeCls =
+      estado === 'REA' ? 'badge-rea' :
+      estado === 'SUS' ? 'badge-sus' :
+      estado === 'PEN' ? 'badge-pend' : 'badge-other';
+    const fecha = parseDate(r['Turno Fecha']);
+    const fechaStr = fecha ? fecha.toLocaleDateString('es-AR') : '—';
+    const tinStr = tin ? tin.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}) : '—';
+    const toutStr = tout ? tout.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}) : '—';
+    const informe = r['Informe'] && r['Informe'] !== ''
+      ? `<span style="color:var(--cyan)">✓</span>`
+      : `<span style="color:var(--red)">✗</span>`;
+    const prest = (r['Prestación'] || '').slice(0, 35);
+    const paciente = (r['Paciente'] || '').slice(0, 22);
+
+    return `<tr>
+      <td>${fechaStr}</td>
+      <td style="color:var(--muted)">${r['Turno N°'] || '—'}</td>
+      <td>${paciente}</td>
+      <td title="${r['Prestación']}">${prest}${r['Prestación']?.length > 35 ? '…' : ''}</td>
+      <td>${r['Equipo'] || '—'}</td>
+      <td>${r['Tecnico IN'] || '—'}</td>
+      <td>${tinStr}</td>
+      <td>${toutStr}</td>
+      <td>${durStr}</td>
+      <td><span class="badge ${badgeCls}">${estado || 'S/D'}</span></td>
+      <td style="text-align:center">${informe}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ════════════════════════════════════════
+   MODAL
+════════════════════════════════════════ */
+let modalRows = [], modalFiltered = [], modalTitle = '';
+
+function openModal(tipo) {
+  if (!filtered.length) return;
+  switch(tipo) {
+    case 'total':      modalRows = filtered.filter(r => r['Estado']==='REA'); break;
+    case 'tiempo':     modalRows = filtered.filter(r => r['Estado']==='REA' && r['Duración']); break;
+    case 'diario':     modalRows = filtered.filter(r => r['Estado']==='REA'); break;
+    case 'equipos':    modalRows = filtered.filter(r => r['Equipo'] && r['Equipo']!==''); break;
+    case 'sininforme': modalRows = filtered.filter(r => !r['Informe'] || r['Informe']==='Pendiente' || r['Informe']==='');  break;
+    default:           modalRows = [...filtered];
+  }
+  // Solo Estado = REA
+  modalRows = modalRows.filter(r => r['Estado'] === 'REA');
+  const labels = {total:'Estudios Realizados',tiempo:'Estudios con Duración',diario:'Estudios Realizados',equipos:'Estudios por Equipo','sininforme':'Estudios Sin Informe'};
+  const colors = {total:'var(--cyan)',tiempo:'var(--blue)',diario:'var(--green)',equipos:'var(--amber)','sininforme':'var(--red)'};
+  modalTitle = labels[tipo] || 'Detalle';
+  document.getElementById('modal-title').textContent = modalTitle;
+  document.getElementById('modal-bar').style.background = colors[tipo] || 'var(--cyan)';
+  document.getElementById('modal-search').value = '';
+  modalFiltered = [...modalRows];
+  renderModalTable(modalFiltered);
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('modal-search').focus(), 400);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+function filterModal(query) {
+  const q = query.toLowerCase().trim();
+  if(!q) { modalFiltered = [...modalRows]; }
+  else {
+    modalFiltered = modalRows.filter(r =>
+      (r['Paciente']||'').toLowerCase().includes(q) ||
+      String(r['Documento']||'').toLowerCase().includes(q) ||
+      (r['Prestación']||'').toLowerCase().includes(q) ||
+      (r['Equipo']||'').toLowerCase().includes(q)
+    );
+  }
+  renderModalTable(modalFiltered);
+}
+
+function renderModalTable(rows) {
+  const MAX = 500;
+  const display = rows.slice(0, MAX);
+  document.getElementById('modal-count').textContent = rows.length.toLocaleString() + ' registros' + (rows.length > MAX ? ' (mostrando '+MAX+')' : '');
+  document.getElementById('modal-footer-count').textContent = rows.length.toLocaleString() + ' registros' + (rows.length !== modalRows.length ? ' filtrados de '+modalRows.length.toLocaleString() : '');
+
+  document.getElementById('modal-tbody').innerHTML = display.map(r => {
+    const fecha = parseDate(r['Turno Fecha']);
+    const fechaStr = fecha ? fecha.toLocaleDateString('es-AR') : '—';
+    const estCls = r['Estado']==='REA' ? 'color:var(--cyan)' : r['Estado']==='SUS' ? 'color:var(--red)' : 'color:var(--muted)';
+    return '<tr>' +
+      '<td>'+fechaStr+'</td>' +
+      '<td style="color:var(--muted)">'+(r['Turno N°']||'—')+'</td>' +
+      '<td style="font-weight:600">'+(r['Paciente']||'—')+'</td>' +
+      '<td style="color:var(--muted)">'+(r['Documento']||'—')+'</td>' +
+      '<td>'+(r['Prestación']||'—')+'</td>' +
+      '<td style="color:var(--amber)">'+(r['Equipo']||'—')+'</td>' +
+      '<td style="'+estCls+';font-weight:600">'+(r['Estado']||'—')+'</td>' +
+      '<td style="color:var(--blue)">'+(r['Duración']||'—')+'</td>' +
+    '</tr>';
+  }).join('');
+}
+
+/* ── Logo canvas ── */
+function generateLogoPNG() {
+  const c = document.createElement('canvas');
+  c.width = 480; c.height = 100;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0F172A'; ctx.fillRect(0,0,c.width,c.height);
+  const cx = 50, cy = 50, r = 34;
+  const glow = ctx.createRadialGradient(cx,cy,r-2,cx,cy,r+12);
+  glow.addColorStop(0,'rgba(59,130,246,.25)'); glow.addColorStop(1,'rgba(59,130,246,0)');
+  ctx.fillStyle = glow; ctx.fillRect(cx-r-14,cy-r-14,(r+14)*2,(r+14)*2);
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.strokeStyle = '#3B82F6'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,r-5,0,Math.PI*2);
+  ctx.strokeStyle = 'rgba(59,130,246,.3)'; ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,r-6,0,Math.PI*2);
+  const innerFill = ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
+  innerFill.addColorStop(0,'#1E3A8A'); innerFill.addColorStop(1,'#0F172A');
+  ctx.fillStyle = innerFill; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx,cy,r,-1.2,0.3);
+  ctx.strokeStyle = '#22DBAE'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,r,2.0,3.2);
+  ctx.strokeStyle = '#3B82F6'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.stroke();
+  [[-1.2,'#22DBAE',3],[0.3,'#3B82F6',2.5],[-Math.PI/2,'#22DBAE',2.5],[2.0,'#3B82F6',2],[3.2,'#22DBAE',1.8]].forEach(([a,col,sz]) => {
+    ctx.beginPath(); ctx.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,sz,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
+  });
+  [[-1.2,10,'#22DBAE'],[0.3,8,'#3B82F6'],[-Math.PI/2,8,'#22DBAE']].forEach(([a,len,col]) => {
+    ctx.beginPath(); ctx.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r); ctx.lineTo(cx+Math.cos(a)*(r+len),cy+Math.sin(a)*(r+len));
+    ctx.strokeStyle=col; ctx.lineWidth=0.8; ctx.globalAlpha=0.6; ctx.stroke(); ctx.globalAlpha=1;
+  });
+  [[cx+r+12,cy-8,1,'#22DBAE',0.5],[cx+r+6,cy+14,0.8,'#3B82F6',0.4],[cx-r-8,cy-12,0.8,'#3B82F6',0.4]].forEach(([x,y,sz,col,a]) => {
+    ctx.beginPath(); ctx.arc(x,y,sz,0,Math.PI*2); ctx.fillStyle=col; ctx.globalAlpha=a; ctx.fill(); ctx.globalAlpha=1;
+  });
+  const spGrad = ctx.createLinearGradient(cx-14,cy-12,cx+14,cy+12);
+  spGrad.addColorStop(0,'#B8D4F0'); spGrad.addColorStop(1,'#3B82F6');
+  ctx.font = 'bold 32px Rajdhani, Calibri, Arial'; ctx.fillStyle = spGrad;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('SP',cx,cy+1);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = 'bold 28px Rajdhani, Calibri, Arial';
+  ctx.fillStyle = '#B8D4F0'; ctx.fillText('CONTROL',100,40);
+  ctx.fillStyle = '#3B82F6'; ctx.fillText('DATA',100,68);
+  ctx.beginPath(); ctx.moveTo(100,48); ctx.lineTo(260,48);
+  ctx.strokeStyle = 'rgba(59,130,246,.2)'; ctx.lineWidth = 0.5; ctx.stroke();
+  return c.toDataURL('image/png').split(',')[1];
+}
+
+function deduplicarPorTurno(rows) {
+  const seen = new Set();
+  return rows.filter(r => {
+    const t = r['Turno N°'];
+    if (!t || t==='') return true;
+    if (seen.has(t)) return false;
+    seen.add(t); return true;
+  });
+}
+
+async function exportExcel() {
+  if (!modalFiltered.length) return;
+
+  const cols = ['Turno Fecha','Turno N°','Paciente','Documento','Prestación','Equipo','Estado','Duración'];
+  const shortH = ['Fecha','T.N°','Paciente','DNI','Prestación','Equipo','Est','Duración'];
+  const colW = [10,6,22,12,28,16,6,10];
+  const sede = localStorage.getItem('spcd_sede') || 'General';
+  const fecha = new Date().toLocaleDateString('es-AR');
+  const dataRows = deduplicarPorTurno(modalFiltered);
+
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'SP Control Data';
+  const ws = wb.addWorksheet('Detalle');
+
+  const NAVY='0F172A', BLUED='1E3A8A', BLUE='3B82F6', WHITE='E2E8F0', RED='F87171', SURF='111827', CYAN='22DBAE';
+
+  // Logo
+  const logoB64 = generateLogoPNG();
+  const logoId = wb.addImage({base64:logoB64,extension:'png'});
+  ws.addImage(logoId,{tl:{col:0,row:0},ext:{width:220,height:46}});
+
+  // Fila 1: Logo + Título
+  ws.mergeCells(1,3,1,cols.length);
+  const t1 = ws.getCell(1,3);
+  t1.value = 'INFORME TÉCNICO';
+  t1.font = {name:'Calibri',size:14,bold:true,color:{argb:WHITE}};
+  t1.alignment = {horizontal:'center',vertical:'middle'};
+  for(let i=1;i<=cols.length;i++) ws.getCell(1,i).fill={type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};
+  ws.getRow(1).height = 38;
+
+  // Fila 2: Línea decorativa
+  for(let i=1;i<=cols.length;i++) {
+    const dc = ws.getCell(2,i);
+    dc.fill = {type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};
+    dc.border = {bottom:{style:'medium',color:{argb:BLUE}}};
+  }
+  ws.getRow(2).height = 4;
+
+  // Fila 3: Info
+  ws.mergeCells(3,1,3,cols.length);
+  const t2 = ws.getCell('A3');
+  t2.value = `  Sede: ${sede}   |   ${fecha}   |   ${dataRows.length} registros   |   ${modalTitle.toUpperCase()}`;
+  t2.font = {name:'Calibri',size:9,bold:true,color:{argb:RED}};
+  t2.fill = {type:'pattern',pattern:'solid',fgColor:{argb:BLUED}};
+  t2.alignment = {horizontal:'center',vertical:'middle'};
+  ws.getRow(3).height = 20;
+
+  // Fila 4: Espacio
+  for(let i=1;i<=cols.length;i++) ws.getCell(4,i).fill={type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};
+  ws.getRow(4).height = 4;
+
+  // Fila 5: Headers
+  const hr = ws.getRow(5);
+  shortH.forEach((h,i) => {
+    const cell = hr.getCell(i+1);
+    cell.value = h;
+    cell.font = {name:'Calibri',size:8,bold:true,color:{argb:WHITE}};
+    cell.fill = {type:'pattern',pattern:'solid',fgColor:{argb:BLUE}};
+    cell.alignment = {horizontal:'center',vertical:'middle'};
+    cell.border = {bottom:{style:'thin',color:{argb:CYAN}},top:{style:'thin',color:{argb:BLUE}}};
+  });
+  hr.height = 18;
+  colW.forEach((w,i) => { ws.getColumn(i+1).width = w; });
+
+  // Datos
+  const thinB = {style:'hair',color:{argb:'334155'}};
+  const borderStyle = {bottom:thinB,left:{style:'hair',color:{argb:'1E293B'}},right:{style:'hair',color:{argb:'1E293B'}}};
+  dataRows.forEach((r,idx) => {
+    const row = ws.getRow(6+idx);
+    const bg = idx%2===0 ? SURF : '1A2332';
+    cols.forEach((c,i) => {
+      const cell = row.getCell(i+1);
+      cell.value = r[c] ?? '';
+      cell.font = {name:'Calibri',size:8,color:{argb:c==='Estado'&&r[c]==='SUS'?RED:WHITE}};
+      cell.fill = {type:'pattern',pattern:'solid',fgColor:{argb:bg}};
+      cell.border = borderStyle;
+      cell.alignment = {vertical:'middle',shrinkToFit:true};
+    });
+    row.height = 14;
+  });
+
+  // Fila final: cierre
+  const lastRow = ws.getRow(6+dataRows.length);
+  for(let i=1;i<=cols.length;i++) {
+    const fc = lastRow.getCell(i);
+    fc.fill = {type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};
+    fc.border = {top:{style:'thin',color:{argb:BLUE}}};
+  }
+  ws.mergeCells(6+dataRows.length,1,6+dataRows.length,cols.length);
+  lastRow.getCell(1).value = `SP Control Data — ${new Date().toLocaleString('es-AR')}`;
+  lastRow.getCell(1).font = {name:'Calibri',size:7,italic:true,color:{argb:'64748B'}};
+  lastRow.getCell(1).alignment = {horizontal:'right',vertical:'middle'};
+  lastRow.height = 16;
+
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url;
+  a.download = 'SPCD_Tecnico_'+modalTitle.replace(/\s+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.xlsx';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+/* ════════════════════════════════════════
+   UTILIDADES
+════════════════════════════════════════ */
+function parseDate(val) {
+  if (!val) return null;
+  if (val instanceof Date) return isNaN(val) ? null : val;
+  const d = new Date(val);
+  return isNaN(d) ? null : d;
+}
+
+function toDateStr(d) {
+  if (!d) return null;
+  return d.toISOString().slice(0, 10);
+}
+
+function groupBy(arr, keyFn) {
+  return arr.reduce((acc, item) => {
+    const k = keyFn(item) || 'Sin datos';
+    if (!acc[k]) acc[k] = [];
+    acc[k].push(item);
+    return acc;
+  }, {});
+}
+</script>
+</body>
+</html>

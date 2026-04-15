@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <title>SP Control Data</title>
+
+  <!-- PWA / iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="SP·CD"/>
+  <meta name="theme-color" content="#0F172A"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" id="apple-icon" href="icon-180.png"/>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0F172A;
+      --blue-d:  #1E3A8A;
+      --blue:    #3B82F6;
+      --cyan:    #22DBAE;
+      --green:   #55e78B;
+      --slate:   #64748B;
+      --glass:   rgba(30, 58, 138, 0.25);
+      --border:  rgba(34, 219, 174, 0.2);
+      --text:    #E2E8F0;
+      --muted:   #94A3B8;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--navy);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    /* --- CANVAS BACKGROUND --- */
+    #bg-canvas {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none;
+    }
+
+    /* --- SCREENS --- */
+    .screen {
+      position: fixed; inset: 0; z-index: 10;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 24px;
+      opacity: 0; pointer-events: none;
+      transition: opacity .5s ease;
+    }
+    .screen.active {
+      opacity: 1; pointer-events: all;
+    }
+    .screen.exit {
+      opacity: 0; pointer-events: none;
+    }
+
+    /* --- SCREEN 1: INICIO --- */
+    #screen-inicio {
+      gap: 40px;
+    }
+    .logo-wrap {
+      display: flex; align-items: center; gap: 20px;
+      animation: fadeUp .8s ease both;
+    }
+    .logo-shield {
+      width: 110px; height: 110px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .logo-shield svg { width: 100%; height: 100%; filter: drop-shadow(0 0 24px rgba(59,130,246,.5)); }
+    .logo-text-block { display: flex; flex-direction: column; gap: 0; }
+    .logo-control {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 38px; font-weight: 700; letter-spacing: 8px;
+      color: #B8D4F0; line-height: 1;
+    }
+    .logo-data {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 38px; font-weight: 700; letter-spacing: 8px;
+      color: #3B82F6; line-height: 1; margin-top: -2px;
+    }
+
+    .tagline {
+      font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--muted);
+      animation: fadeUp .8s .2s ease both;
+    }
+
+    .divider {
+      width: 160px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      animation: fadeUp .8s .3s ease both;
+    }
+
+    .btn-iniciar {
+      margin-top: 8px;
+      padding: 16px 56px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 18px; font-weight: 700; letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--navy);
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      border: none; border-radius: 4px;
+      cursor: pointer; position: relative; overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+      animation: fadeUp .8s .5s ease both;
+    }
+    .btn-iniciar::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      opacity: 0; transition: opacity .3s;
+    }
+    .btn-iniciar:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(34,219,174,.4); }
+    .btn-iniciar:hover::before { opacity: 1; }
+    .btn-iniciar span { position: relative; z-index: 1; }
+
+    .version-tag {
+      position: fixed; bottom: 20px;
+      font-size: 11px; letter-spacing: 2px;
+      color: rgba(148,163,184,.4); text-transform: uppercase;
+    }
+
+    /* --- SCREEN 2: SEDES --- */
+    #screen-sedes {
+      gap: 28px;
+      overflow-y: auto;
+      justify-content: flex-start;
+      padding-top: 40px; padding-bottom: 40px;
+    }
+
+    .screen-header {
+      text-align: center; animation: fadeUp .5s ease both;
+    }
+    .screen-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 28px; font-weight: 700; letter-spacing: 3px;
+      color: var(--cyan);
+    }
+    .screen-sub {
+      font-size: 12px; letter-spacing: 2px; color: var(--muted);
+      text-transform: uppercase; margin-top: 4px;
+    }
+
+    .sedes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; width: 100%; max-width: 720px;
+    }
+
+    .sede-btn {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 14px;
+      transition: all .25s ease;
+      animation: fadeUp .5s ease both;
+      text-align: left;
+    }
+    .sede-btn:hover {
+      background: rgba(34,219,174,.1);
+      border-color: var(--cyan);
+      transform: translateX(4px);
+      box-shadow: 0 0 20px rgba(34,219,174,.15);
+    }
+    .sede-btn:hover .sede-icon { color: var(--cyan); }
+    .sede-icon {
+      font-size: 20px; transition: color .25s;
+      color: var(--blue); flex-shrink: 0;
+    }
+    .sede-info { flex: 1; }
+    .sede-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px; font-weight: 700; letter-spacing: 1px;
+      color: var(--text);
+    }
+    .sede-type {
+      font-size: 10px; letter-spacing: 2px;
+      color: var(--muted); text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .sede-arrow { color: var(--muted); font-size: 14px; }
+
+    /* --- SCREEN 3: ROLES --- */
+    #screen-roles { gap: 32px; }
+
+    .selected-sede-tag {
+      background: rgba(34,219,174,.1);
+      border: 1px solid rgba(34,219,174,.3);
+      border-radius: 4px; padding: 6px 16px;
+      font-size: 11px; letter-spacing: 3px;
+      color: var(--cyan); text-transform: uppercase;
+      animation: fadeUp .4s ease both;
+    }
+
+    .roles-grid {
+      display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+      max-width: 700px;
+    }
+
+    .role-card {
+      width: 200px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 20px;
+      cursor: pointer;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 16px;
+      transition: all .3s ease;
+      animation: fadeUp .5s ease both;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .role-card::before {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      transform: scaleX(0); transition: transform .3s;
+    }
+    .role-card:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 8px 40px rgba(34,219,174,.2);
+      transform: translateY(-4px);
+    }
+    .role-card:hover::before { transform: scaleX(1); }
+
+    .role-card.admin:hover  { border-color: var(--cyan);  box-shadow: 0 8px 40px rgba(34,219,174,.2); }
+    .role-card.tecnico:hover{ border-color: var(--blue);  box-shadow: 0 8px 40px rgba(59,130,246,.2); }
+    .role-card.medico:hover { border-color: var(--green); box-shadow: 0 8px 40px rgba(85,231,139,.2); }
+    .role-card.tecnico::before { background: linear-gradient(90deg,transparent,var(--blue),transparent); }
+    .role-card.medico::before  { background: linear-gradient(90deg,transparent,var(--green),transparent); }
+
+    .role-icon-wrap {
+      width: 64px; height: 64px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+    }
+    .role-card.admin  .role-icon-wrap { background: rgba(34,219,174,.15); }
+    .role-card.tecnico .role-icon-wrap{ background: rgba(59,130,246,.15); }
+    .role-card.medico .role-icon-wrap { background: rgba(85,231,139,.15); }
+
+    .role-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 18px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .role-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+    /* --- BACK BUTTON --- */
+    .btn-back {
+      position: fixed; top: 20px; left: 20px; z-index: 100;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px; letter-spacing: 2px; color: var(--muted);
+      cursor: pointer; transition: all .2s;
+      text-transform: uppercase; display: none; align-items: center; gap: 8px;
+    }
+    .btn-back:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn-back.visible { display: flex; }
+
+    /* --- ANIMATIONS --- */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* stagger sedes */
+    .sede-btn:nth-child(1) { animation-delay: .05s; }
+    .sede-btn:nth-child(2) { animation-delay: .10s; }
+    .sede-btn:nth-child(3) { animation-delay: .15s; }
+    .sede-btn:nth-child(4) { animation-delay: .20s; }
+    .sede-btn:nth-child(5) { animation-delay: .25s; }
+    .sede-btn:nth-child(6) { animation-delay: .30s; }
+    .sede-btn:nth-child(7) { animation-delay: .35s; }
+    .sede-btn:nth-child(8) { animation-delay: .40s; }
+
+    .role-card:nth-child(1){ animation-delay: .1s; }
+    .role-card:nth-child(2){ animation-delay: .2s; }
+    .role-card:nth-child(3){ animation-delay: .3s; }
+
+    /* --- UPLOAD ZONE --- */
+    .upload-section {
+      width: 100%; max-width: 720px;
+      animation: fadeUp .5s .5s ease both;
+    }
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex; align-items: center; gap: 16px;
+      cursor: pointer;
+      transition: all .3s ease;
+      background: rgba(15, 23, 42, 0.5);
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--cyan);
+      background: rgba(34, 219, 174, 0.05);
+      box-shadow: 0 0 30px rgba(34, 219, 174, 0.1);
+    }
+    .upload-zone.has-data {
+      border-color: var(--green);
+      border-style: solid;
+      background: rgba(85, 231, 139, 0.05);
+    }
+    .upload-icon {
+      width: 48px; height: 48px; border-radius: 10px;
+      background: rgba(59, 130, 246, 0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+      transition: background .3s;
+    }
+    .upload-zone.has-data .upload-icon {
+      background: rgba(85, 231, 139, 0.15);
+    }
+    .upload-info { flex: 1; }
+    .upload-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px; font-weight: 700; letter-spacing: 1px;
+      color: var(--text);
+    }
+    .upload-sub {
+      font-size: 11px; color: var(--muted); margin-top: 3px;
+      letter-spacing: .5px;
+    }
+    .upload-sub.loaded { color: var(--green); }
+    .upload-badge {
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); padding: 4px 10px;
+      border: 1px solid var(--border); border-radius: 4px;
+      transition: all .3s;
+    }
+    .upload-zone:hover .upload-badge { border-color: var(--cyan); color: var(--cyan); }
+    .upload-zone.has-data .upload-badge { border-color: var(--green); color: var(--green); }
+    .upload-input { display: none; }
+    .btn-reload {
+      display: inline-block; margin-top: 12px;
+      padding: 8px 20px; border-radius: 6px;
+      background: rgba(59,130,246,.1); border: 1px solid rgba(59,130,246,.3);
+      color: #3B82F6; font-size: 11px; letter-spacing: 1px;
+      text-transform: uppercase; cursor: pointer; transition: all .2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-reload:hover { background: rgba(59,130,246,.2); border-color: #3B82F6; }
+    .upload-progress {
+      position: absolute; bottom: 0; left: 0; height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--blue));
+      border-radius: 0 0 12px 12px;
+      width: 0; transition: width .3s;
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- Fondo animado -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Boton volver -->
+<button class="btn-back" id="btn-back" onclick="goBack()">
+  <span>&#8592;</span> <span id="back-label">Volver</span>
+</button>
+
+<!-- SCREEN 1: INICIO -->
+<div class="screen active" id="screen-inicio">
+
+  <div class="logo-wrap">
+    <div class="logo-shield">
+      <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3B82F6"/>
+            <stop offset="50%" stop-color="#22DBAE"/>
+            <stop offset="100%" stop-color="#3B82F6"/>
+          </linearGradient>
+          <linearGradient id="innerGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1E3A8A"/>
+            <stop offset="100%" stop-color="#0F172A"/>
+          </linearGradient>
+          <linearGradient id="spGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#B8D4F0"/>
+            <stop offset="100%" stop-color="#3B82F6"/>
+          </linearGradient>
+          <filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="glowBig"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <!-- Outer glow ring -->
+        <circle cx="60" cy="60" r="54" fill="none" stroke="url(#ringGrad)" stroke-width="1.5" opacity="0.3" filter="url(#glowBig)"/>
+        <!-- Main ring -->
+        <circle cx="60" cy="60" r="48" fill="none" stroke="url(#ringGrad)" stroke-width="2.5" filter="url(#glow)"/>
+        <!-- Inner ring -->
+        <circle cx="60" cy="60" r="42" fill="none" stroke="#3B82F6" stroke-width="0.8" opacity="0.35"/>
+        <!-- Dark fill -->
+        <circle cx="60" cy="60" r="41" fill="url(#innerGrad)" opacity="0.95"/>
+        <!-- Tech arc segments on outer ring -->
+        <path d="M60 8 A52 52 0 0 1 100 30" fill="none" stroke="#22DBAE" stroke-width="2" stroke-linecap="round" opacity="0.7" filter="url(#glow)"/>
+        <path d="M108 52 A52 52 0 0 1 104 80" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        <path d="M20 30 A52 52 0 0 1 60 8" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+        <!-- Decorative tech dots on ring -->
+        <circle cx="60" cy="8" r="2.5" fill="#22DBAE" filter="url(#glow)"/>
+        <circle cx="100" cy="30" r="2" fill="#3B82F6" filter="url(#glow)"/>
+        <circle cx="108" cy="55" r="1.5" fill="#22DBAE" opacity="0.8"/>
+        <circle cx="104" cy="80" r="1.5" fill="#3B82F6" opacity="0.6"/>
+        <circle cx="20" cy="30" r="1.8" fill="#3B82F6" opacity="0.6"/>
+        <circle cx="16" cy="80" r="1.5" fill="#22DBAE" opacity="0.5"/>
+        <!-- Tech lines radiating -->
+        <line x1="100" y1="30" x2="112" y2="24" stroke="#22DBAE" stroke-width="0.8" opacity="0.5"/>
+        <line x1="108" y1="55" x2="116" y2="52" stroke="#3B82F6" stroke-width="0.6" opacity="0.4"/>
+        <line x1="60" y1="8" x2="60" y2="2" stroke="#22DBAE" stroke-width="0.8" opacity="0.5"/>
+        <line x1="20" y1="30" x2="12" y2="24" stroke="#3B82F6" stroke-width="0.6" opacity="0.4"/>
+        <!-- Small particle dots -->
+        <circle cx="113" cy="23" r="1" fill="#22DBAE" opacity="0.6"/>
+        <circle cx="117" cy="51" r="0.8" fill="#3B82F6" opacity="0.4"/>
+        <circle cx="10" cy="22" r="0.8" fill="#3B82F6" opacity="0.4"/>
+        <!-- SP text -->
+        <text x="60" y="72" text-anchor="middle"
+              font-family="Rajdhani, sans-serif" font-weight="700" font-size="40"
+              fill="url(#spGrad)" filter="url(#glow)">SP</text>
+      </svg>
+    </div>
+
+    <div class="logo-text-block">
+      <div class="logo-control">CONTROL</div>
+      <div class="logo-data">DATA</div>
+    </div>
+  </div>
+
+  <p class="tagline">Sistema de Control Interno</p>
+
+  <div class="divider"></div>
+
+  <button class="btn-iniciar" onclick="goToSedes()">
+    <span>INICIAR</span>
+  </button>
+
+  <span class="version-tag">v1.0 &middot; 2026</span>
+</div>
+
+<!-- SCREEN 2: SEDES -->
+<div class="screen" id="screen-sedes">
+  <div class="screen-header">
+    <div class="screen-title">SELECCIONAR SEDE</div>
+    <div class="screen-sub">Elegi la institucion o sede a controlar</div>
+  </div>
+
+  <div class="sedes-grid">
+    <button class="sede-btn" onclick="selectSede('Sede Hospital Italiano')">
+      <span class="sede-icon">&#127973;</span>
+      <div class="sede-info">
+        <div class="sede-name">SEDE HOSPITAL ITALIANO</div>
+        <div class="sede-type">Hospital</div>
+      </div>
+      <span class="sede-arrow">&#8250;</span>
+    </button>
+    <button class="sede-btn" onclick="selectSede('Fuesmen Central')">
+      <span class="sede-icon">&#127970;</span>
+      <div class="sede-info">
+        <div class="sede-name">FUESMEN CENTRAL</div>
+        <div class="sede-type">Sede Central</div>
+      </div>
+      <span class="sede-arrow">&#8250;</span>
+    </button>
+    <button class="sede-btn" onclick="selectSede('Sede Maipu')">
+      <span class="sede-icon">&#128205;</span>
+      <div class="sede-info">
+        <div class="sede-name">SEDE MAIPU</div>
+        <div class="sede-type">Sede</div>
+      </div>
+      <span class="sede-arrow">&#8250;</span>
+    </button>
+    <button class="sede-btn" onclick="selectSede('Sede San Rafael')">
+      <span class="sede-icon">&#128205;</span>
+      <div class="sede-info">
+        <div class="sede-name">SEDE SAN RAFAEL</div>
+        <div class="sede-type">Sede</div>
+      </div>
+      <span class="sede-arrow">&#8250;</span>
+    </button>
+    <button class="sede-btn" onclick="selectSede('Sede Tunuyan')">
+      <span class="sede-icon">&#128205;</span>
+      <div class="sede-info">
+        <div class="sede-name">SEDE TUNUYAN</div>
+        <div class="sede-type">Sede</div>
+      </div>
+      <span class="sede-arrow">&#8250;</span>
+    </button>
+    <button class="sede-btn" onclick="selectSede('Sede Rivadavia')">
+      <span class="sede-icon">&#128205;</span>
+      <div class="sede-info">
+        <div class="sede-name">SEDE RIVADAVIA</div>
+        <div class="sede-type">Sede</div>
+      </div>
+      <span class="sede-arrow">&#8250;</span>
+    </button>
+    <button class="sede-btn" onclick="selectSede('Sede Hospital Central')">
+      <span class="sede-icon">&#127973;</span>
+      <div class="sede-info">
+        <div class="sede-name">SEDE HOSPITAL CENTRAL</div>
+        <div class="sede-type">Hospital</div>
+      </div>
+      <span class="sede-arrow">&#8250;</span>
+    </button>
+    <button class="sede-btn" onclick="selectSede('COIR')">
+      <span class="sede-icon">&#128300;</span>
+      <div class="sede-info">
+        <div class="sede-name">COIR</div>
+        <div class="sede-type">Fund. Centro Oncol&oacute;gico de Integraci&oacute;n Regional</div>
+      </div>
+      <span class="sede-arrow">&#8250;</span>
+    </button>
+  </div>
+
+  <!-- Upload Excel -->
+  <div class="upload-section">
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('excel-input').click()">
+      <div class="upload-icon" id="upload-icon">&#128196;</div>
+      <div class="upload-info">
+        <div class="upload-title" id="upload-title">CARGAR ARCHIVO EXCEL</div>
+        <div class="upload-sub" id="upload-sub">Arrastra o hace click para subir el archivo .xls / .xlsx de Visual Medica</div>
+      </div>
+      <span class="upload-badge" id="upload-badge">.XLS</span>
+      <div class="upload-progress" id="upload-progress"></div>
+    </div>
+    <input type="file" id="excel-input" class="upload-input" accept=".xls,.xlsx,.csv" onchange="handleExcelUpload(event)"/>
+    <label class="btn-reload" id="btn-reload" style="display:none">
+      🔄 Recargar datos
+      <input type="file" accept=".xls,.xlsx,.csv" style="display:none" onchange="handleExcelUpload(event)"/>
+    </label>
+  </div>
+</div>
+
+<!-- SCREEN 3: ROLES -->
+<div class="screen" id="screen-roles">
+  <div class="screen-header" style="animation-delay:.0s">
+    <div class="screen-title">AREA DE TRABAJO</div>
+    <div class="screen-sub">Selecciona área de control</div>
+  </div>
+
+  <div class="selected-sede-tag" id="sede-tag">-- SEDE --</div>
+
+  <div class="roles-grid">
+    <!-- ADMIN -->
+    <div class="role-card admin" onclick="selectRol('Administrativo','admin')" style="padding:12px 20px;">
+      <svg viewBox="0 0 200 230" width="150" height="172" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="180" height="160" rx="24" fill="#0a1628" stroke="#1e3a8a" stroke-width="2"/>
+        <!-- Briefcase handle -->
+        <path d="M82 52 L82 44 Q82 38 88 38 L112 38 Q118 38 118 44 L118 52" fill="none" stroke="#3B82F6" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- Briefcase body -->
+        <rect x="45" y="52" width="110" height="72" rx="8" fill="none" stroke="#3B82F6" stroke-width="3.5"/>
+        <!-- Briefcase divider -->
+        <line x1="45" y1="75" x2="155" y2="75" stroke="#3B82F6" stroke-width="2" stroke-opacity="0.5"/>
+        <!-- Clasp -->
+        <rect x="93" y="69" width="14" height="12" rx="2" fill="none" stroke="#3B82F6" stroke-width="2.5"/>
+        <text x="100" y="200" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="15" font-weight="700" fill="#22DBAE" letter-spacing="2">MÓDULO</text>
+        <text x="100" y="222" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="15" font-weight="700" fill="#22DBAE" letter-spacing="1">ADMINISTRATIVO</text>
+      </svg>
+      <div class="role-desc">Derivantes &middot; Coberturas &middot; Afiliados &middot; Coseguros</div>
+    </div>
+    <!-- TECNICO -->
+    <div class="role-card tecnico" onclick="selectRol('Tecnico','tecnico')" style="padding:12px 20px;">
+      <svg viewBox="0 0 200 230" width="150" height="172" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="180" height="160" rx="24" fill="#0a1628" stroke="#1e3a8a" stroke-width="2"/>
+        <!-- Monitor -->
+        <rect x="40" y="35" width="120" height="80" rx="6" fill="none" stroke="#3B82F6" stroke-width="3.5"/>
+        <!-- Stand -->
+        <rect x="90" y="115" width="20" height="14" rx="2" fill="#3B82F6"/>
+        <rect x="75" y="127" width="50" height="5" rx="2" fill="#3B82F6"/>
+        <!-- Ribcage / X-ray -->
+        <path d="M82 58 Q100 52 118 58" fill="none" stroke="#22DBAE" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M84 65 Q100 60 116 65" fill="none" stroke="#22DBAE" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M86 72 Q100 67 114 72" fill="none" stroke="#22DBAE" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M88 79 Q100 74 112 79" fill="none" stroke="#22DBAE" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M90 86 Q100 82 110 86" fill="none" stroke="#22DBAE" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Spine -->
+        <line x1="100" y1="52" x2="100" y2="56" stroke="#22DBAE" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="97" y="88" width="6" height="5" rx="1" fill="#22DBAE"/>
+        <rect x="97" y="95" width="6" height="5" rx="1" fill="#22DBAE"/>
+        <rect x="97" y="102" width="6" height="5" rx="1" fill="#22DBAE"/>
+        <text x="100" y="200" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="15" font-weight="700" fill="#22DBAE" letter-spacing="2">MÓDULO</text>
+        <text x="100" y="222" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="15" font-weight="700" fill="#22DBAE" letter-spacing="2">TÉCNICO</text>
+      </svg>
+      <div class="role-desc">Estudios realizados &middot; Tiempos promedio &middot; Equipos</div>
+    </div>
+    <!-- MEDICO -->
+    <div class="role-card medico" onclick="selectRol('Medico','medico')" style="padding:12px 20px;">
+      <svg viewBox="0 0 200 230" width="150" height="172" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="180" height="160" rx="24" fill="#0a1628" stroke="#1e3a8a" stroke-width="2"/>
+        <!-- Stethoscope tubing -->
+        <path d="M72 38 L72 70 Q72 95 100 95 Q128 95 128 70 L128 38" fill="none" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"/>
+        <!-- Earpieces -->
+        <path d="M72 38 Q72 30 66 28" fill="none" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"/>
+        <path d="M128 38 Q128 30 134 28" fill="none" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"/>
+        <!-- Chest piece connector -->
+        <path d="M100 95 Q100 108 115 115" fill="none" stroke="#3B82F6" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- Chest piece (diaphragm) -->
+        <circle cx="122" cy="122" r="12" fill="none" stroke="#3B82F6" stroke-width="3"/>
+        <circle cx="122" cy="122" r="5" fill="#1E3A8A" stroke="#22DBAE" stroke-width="1.5"/>
+        <text x="100" y="200" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="15" font-weight="700" fill="#22DBAE" letter-spacing="2">MÓDULO</text>
+        <text x="100" y="222" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="15" font-weight="700" fill="#22DBAE" letter-spacing="2">MÉDICO</text>
+      </svg>
+      <div class="role-desc">Informes pendientes &middot; Tiempos &middot; Produccion</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* -- STORAGE (IndexedDB) -- */
+const SPCD_DB = 'spcd_storage';
+const SPCD_STORE = 'data';
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(SPCD_DB, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(SPCD_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbSave(key, value) {
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(SPCD_STORE, 'readwrite');
+    tx.objectStore(SPCD_STORE).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  }));
+}
+
+function dbLoad(key) {
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(SPCD_STORE, 'readonly');
+    const req = tx.objectStore(SPCD_STORE).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }));
+}
+
+/* -- ESTADO -- */
+let currentScreen = 'screen-inicio';
+let history = ['screen-inicio'];
+let selectedSede = '';
+let selectedRol  = '';
+
+/* -- NAVEGACION -- */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active','exit');
+  });
+  const next = document.getElementById(id);
+  next.classList.add('active');
+  currentScreen = id;
+
+  const btn = document.getElementById('btn-back');
+  if (id === 'screen-inicio') {
+    btn.classList.remove('visible');
+  } else {
+    btn.classList.add('visible');
+    document.getElementById('back-label').textContent =
+      id === 'screen-sedes'  ? 'Inicio' :
+      id === 'screen-roles'  ? 'Sedes'  : 'Roles';
+  }
+}
+
+function goBack() {
+  history.pop();
+  showScreen(history[history.length - 1]);
+}
+
+function navigate(id) {
+  history.push(id);
+  showScreen(id);
+}
+
+function goToSedes()   { navigate('screen-sedes'); }
+
+function selectSede(nombre) {
+  selectedSede = nombre;
+  document.getElementById('sede-tag').textContent = nombre.toUpperCase();
+  navigate('screen-roles');
+}
+
+function selectRol(nombre, clase) {
+  selectedRol = nombre;
+  localStorage.setItem('spcd_sede', selectedSede);
+  localStorage.setItem('spcd_rol',  nombre);
+  const destinos = { admin:'admin.html', tecnico:'tecnico.html', medico:'medico.html' };
+  window.location.href = destinos[clase] || 'index.html';
+}
+
+/* -- EXCEL UPLOAD -- */
+function handleExcelUpload(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const zone = document.getElementById('upload-zone');
+  const progress = document.getElementById('upload-progress');
+  const sub = document.getElementById('upload-sub');
+  const title = document.getElementById('upload-title');
+  const icon = document.getElementById('upload-icon');
+  const badge = document.getElementById('upload-badge');
+
+  sub.textContent = 'Procesando...';
+  sub.className = 'upload-sub';
+  progress.style.width = '60%';
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'binary', cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+      dbSave('spcd_data_full', data).catch(err => console.warn('IndexedDB error:', err));
+      localStorage.setItem('spcd_upload_date', new Date().toLocaleString('es-AR', {hour12:false}));
+      try { localStorage.removeItem('spcd_data_full'); } catch(e) {} // limpiar viejo storage
+
+      progress.style.width = '100%';
+      setTimeout(() => {
+        zone.classList.add('has-data');
+        icon.innerHTML = '&#9989;';
+        title.textContent = file.name;
+        sub.textContent = data.length.toLocaleString() + ' registros cargados';
+        sub.className = 'upload-sub loaded';
+        badge.textContent = 'OK';
+        document.getElementById('btn-reload').style.display = 'inline-block';
+        setTimeout(() => { progress.style.width = '0'; }, 600);
+      }, 400);
+    } catch(err) {
+      progress.style.width = '0';
+      sub.textContent = 'Error al leer el archivo. Verifica el formato.';
+      sub.className = 'upload-sub';
+      console.error('Error parsing Excel:', err);
+    }
+  };
+  reader.readAsBinaryString(file);
+}
+
+// Drag & drop
+(function() {
+  const zone = document.getElementById('upload-zone');
+  const input = document.getElementById('excel-input');
+  ['dragenter','dragover'].forEach(ev => {
+    zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('dragover'); });
+  });
+  ['dragleave','drop'].forEach(ev => {
+    zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('dragover'); });
+  });
+  zone.addEventListener('drop', e => {
+    const files = e.dataTransfer.files;
+    if (files.length) {
+      input.files = files;
+      handleExcelUpload({ target: { files: files } });
+    }
+  });
+})();
+
+// Check if data already loaded from previous session (IndexedDB)
+dbLoad('spcd_data_full').then(data => {
+  if (data && data.length > 0) {
+    const zone = document.getElementById('upload-zone');
+    zone.classList.add('has-data');
+    document.getElementById('upload-icon').innerHTML = '&#9989;';
+    document.getElementById('upload-title').textContent = 'DATOS CARGADOS';
+    document.getElementById('upload-sub').textContent = data.length.toLocaleString() + ' registros (sesión anterior)';
+    document.getElementById('upload-sub').className = 'upload-sub loaded';
+    document.getElementById('upload-badge').textContent = 'OK';
+    document.getElementById('btn-reload').style.display = 'inline-block';
+  }
+}).catch(e => console.warn('Error loading IndexedDB data:', e));
+
+// Si viene con ?screen=roles, ir directo a Área de Trabajo
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('screen') === 'roles') {
+    const sede = localStorage.getItem('spcd_sede') || '';
+    if (sede) {
+      selectedSede = sede;
+      document.getElementById('sede-tag').textContent = sede.toUpperCase();
+      history.push('screen-sedes');
+      history.push('screen-roles');
+      showScreen('screen-roles');
+    }
+  }
+})();
+
+/* -- GENERAR ICONO PWA DINÁMICO -- */
+(function() {
+  const c = document.createElement('canvas');
+  c.width = 180; c.height = 180;
+  const ctx = c.getContext('2d');
+  const s = 180 / 512;
+  ctx.scale(s, s);
+
+  // Background
+  const bg = ctx.createLinearGradient(0, 0, 512, 512);
+  bg.addColorStop(0, '#1E3A8A'); bg.addColorStop(1, '#0F172A');
+  ctx.beginPath();
+  ctx.moveTo(90, 0); ctx.lineTo(422, 0);
+  ctx.quadraticCurveTo(512, 0, 512, 90);
+  ctx.lineTo(512, 422); ctx.quadraticCurveTo(512, 512, 422, 512);
+  ctx.lineTo(90, 512); ctx.quadraticCurveTo(0, 512, 0, 422);
+  ctx.lineTo(0, 90); ctx.quadraticCurveTo(0, 0, 90, 0);
+  ctx.closePath();
+  ctx.fillStyle = bg; ctx.fill();
+
+  // Glow
+  const ig = ctx.createRadialGradient(256, 200, 0, 256, 256, 320);
+  ig.addColorStop(0, 'rgba(59,130,246,0.18)'); ig.addColorStop(1, 'rgba(15,23,42,0)');
+  ctx.fillStyle = ig; ctx.fillRect(0, 0, 512, 512);
+
+  // Shield
+  const cx2 = 256, cy2 = 215;
+  ctx.beginPath();
+  ctx.moveTo(cx2, cy2 - 115);
+  ctx.bezierCurveTo(cx2+60,cy2-115, cx2+120,cy2-85, cx2+105,cy2+20);
+  ctx.bezierCurveTo(cx2+95,cy2+80, cx2+50,cy2+120, cx2,cy2+135);
+  ctx.bezierCurveTo(cx2-50,cy2+120, cx2-95,cy2+80, cx2-105,cy2+20);
+  ctx.bezierCurveTo(cx2-120,cy2-85, cx2-60,cy2-115, cx2,cy2-115);
+  ctx.closePath();
+  const sf = ctx.createLinearGradient(cx2-110,cy2-115, cx2+110,cy2+135);
+  sf.addColorStop(0,'#0F172A'); sf.addColorStop(0.4,'#111d35'); sf.addColorStop(1,'#0F172A');
+  ctx.fillStyle = sf; ctx.fill();
+  const sb = ctx.createLinearGradient(cx2-110,cy2-115, cx2+110,cy2+135);
+  sb.addColorStop(0,'#3B82F6'); sb.addColorStop(0.6,'#22DBAE'); sb.addColorStop(1,'#3B82F6');
+  ctx.strokeStyle = sb; ctx.lineWidth = 5; ctx.stroke();
+
+  // Wave
+  ctx.save(); ctx.clip();
+  ctx.beginPath();
+  ctx.moveTo(cx2-130, cy2+40);
+  ctx.quadraticCurveTo(cx2-30,cy2+5, cx2+20,cy2+50);
+  ctx.quadraticCurveTo(cx2+70,cy2+90, cx2+130,cy2+30);
+  ctx.lineTo(cx2+130,cy2+160); ctx.lineTo(cx2-130,cy2+160); ctx.closePath();
+  const wg = ctx.createLinearGradient(cx2-100,cy2+30, cx2+100,cy2+140);
+  wg.addColorStop(0,'rgba(59,130,246,0.35)'); wg.addColorStop(1,'rgba(34,219,174,0.25)');
+  ctx.fillStyle = wg; ctx.fill(); ctx.restore();
+
+  // SP
+  ctx.font = 'bold 155px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillText('SP', cx2+4, cy2+18);
+  const tg = ctx.createLinearGradient(cx2-80,cy2-50, cx2+80,cy2+50);
+  tg.addColorStop(0,'#FFFFFF'); tg.addColorStop(0.6,'#C8DEFF'); tg.addColorStop(1,'#3B82F6');
+  ctx.fillStyle = tg; ctx.fillText('SP', cx2, cy2+14);
+
+  // Bottom text
+  ctx.font = 'bold 38px Arial'; ctx.fillStyle = '#22DBAE';
+  ctx.fillText('CONTROL DATA', cx2, 420);
+
+  // Set apple-touch-icon
+  const link = document.getElementById('apple-icon');
+  if (link) link.href = c.toDataURL('image/png');
+})();
+
+/* -- CANVAS: PARTICULAS / CIRCUITOS -- */
+(function() {
+  const canvas  = document.getElementById('bg-canvas');
+  const ctx     = canvas.getContext('2d');
+  let W, H, particles = [], nodes = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function randomBetween(a, b) { return a + Math.random() * (b - a); }
+
+  function initParticles() {
+    particles = [];
+    const count = Math.floor((W * H) / 18000);
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: randomBetween(.5, 2),
+        vx: randomBetween(-.15, .15),
+        vy: randomBetween(-.15, .15),
+        alpha: randomBetween(.2, .6),
+        color: Math.random() > .5 ? '#22DBAE' : '#3B82F6'
+      });
+    }
+    nodes = particles.slice(0, 12);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Gradient overlay
+    const grad = ctx.createRadialGradient(W*.5, H*.5, 0, W*.5, H*.5, W*.7);
+    grad.addColorStop(0, 'rgba(30,58,138,.15)');
+    grad.addColorStop(1, 'rgba(15,23,42,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(30,58,138,.25)';
+    ctx.lineWidth = .5;
+    const gSize = 60;
+    for (let x = 0; x < W; x += gSize) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 0; y < H; y += gSize) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // Connections between nearby nodes
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x;
+        const dy = nodes[i].y - nodes[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 200) {
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(34,219,174,' + (.12 * (1 - dist/200)) + ')';
+          ctx.lineWidth = .8;
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Particles
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle   = p.color;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W;
+      if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H;
+      if (p.y > H) p.y = 0;
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  initParticles();
+  draw();
+  window.addEventListener('resize', () => { resize(); initParticles(); });
+})();
+</script>
+</body>
+</html>
